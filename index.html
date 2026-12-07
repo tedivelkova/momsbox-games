@@ -410,7 +410,8 @@ function ask(){stopMem();const q=G.qs[G.i];locked=false;q.miss=false;const p=$('
  const box=$('ans');box.style.setProperty('--n',q.ans.length);
  box.innerHTML=q.ans.map((a,i)=>`<button class="a c${a.c??i%4}${q.pic?' pic':''}${q.talk?' txt':''}" data-i="${i}" aria-label="Отговор ${i+1}">${a.html}</button>`).join('');
  dots();say(q.say||q.text)}
-function next(ms){timer=setTimeout(()=>{G.i++;G.i<G.qs.length?ask():finish()},ms)}
+function next(ms){const t0=Date.now();const go=()=>{let busy=false;try{busy='speechSynthesis' in window&&(speechSynthesis.speaking||speechSynthesis.pending)}catch(e){}
+ if(busy&&Date.now()-t0<ms+12000){timer=setTimeout(go,250);return}timer=setTimeout(()=>{G.i++;G.i<G.qs.length?ask():finish()},busy?0:500)};timer=setTimeout(go,ms)}
 function answer(btn){if(locked)return;const q=G.qs[G.i],a=q.ans[+btn.dataset.i];
  if(a.ok==='skip'){locked=true;G.res[G.i]=0;dots();next(300);return}
  if(a.ok){locked=true;btn.classList.add('yes');tone(true);confetti();G.res[G.i]=q.miss?0:1;if(!q.miss){S.total++;save();renderTop()}dots();
