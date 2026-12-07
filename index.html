@@ -118,6 +118,8 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .mic svg{width:46%;height:46%}.mic.on{animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--red) 30%,transparent),0 6px 0 #c4363b}}
 .ans.pad{grid-template-columns:repeat(5,minmax(0,1fr))}.ans.pad .a{min-height:clamp(62px,10vmin,94px);font-size:clamp(32px,6vmin,54px);border-radius:22px}
+.wok{color:var(--leaf)}.wbad{color:var(--red);text-decoration:underline wavy}
+#res{display:grid;justify-items:center;gap:8px}
 .mode.c6{background:#0f9f9f;--dk:#0a7373}
 .mode.wide{grid-column:1/-1;min-height:96px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:none;align-items:center}
 .conf{position:fixed;top:-20px;width:14px;height:20px;border-radius:4px;pointer-events:none;animation:fall 1.3s ease-in forwards;z-index:9}
@@ -166,7 +168,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
    <button class="mode c2" data-mode="num"><span><b>Числа</b><small>задачи с думи, везни, зарове</small></span><span class="em">🎲</span></button>
    <button class="mode c1" data-mode="space"><span><b>Форми и място</b><small>търси, брой, завърти</small></span><span class="em">📐</span></button>
    <button class="mode c4" data-mode="time"><span><b>Време и светът</b><small>часовник, сезони, какво ни трябва</small></span><span class="em">⏰</span></button>
-   <button class="mode c6" data-mode="mem"><span><b>Памет</b><small>запомни числата поред</small></span><span class="em">🔢</span></button>
+   <button class="mode c6" data-mode="mem"><span><b>Памет</b><small>чуй и повтори на глас</small></span><span class="em">🔢</span></button>
    <button class="mode c5" data-mode="talk"><span><b>Отговори на глас</b><small>въпроси за разговор с родител</small></span><span class="em">💬</span></button>
   </div>
   <p class="note">Звезда се печели, когато отговорът е верен от първия път. При грешка бутонът изчезва и детето опитва пак. „Отговори на глас“ е за игра с родител: детето отговаря с думи, а родителят решава дали отговорът е добър.</p>
@@ -241,6 +243,8 @@ const ANAL=[{w:'Всяко животно с това, което яде.',p:[['
 const NEED=[['вали дъжд','☂️'],['навън има сняг и е студено','🧤'],['сме на плажа и пече слънце','🕶️'],['имаме рожден ден','🎂'],['искаме да рисуваме','🖍️'],['мием зъбите си','🪥'],['ще ядем супа','🥄'],['караме колело','⛑️'],['е тъмно и нищо не се вижда','🔦'],['искаме да поливаме цветята','🚿']];
 const CHAINS=[{cyc:1,i:[['🌷','пролетта'],['☀️','лятото'],['🍂','есента'],['⛄','зимата']]},{cyc:1,i:[['🌅','сутринта'],['🌞','обеда'],['🌇','вечерта'],['🌙','нощта']]},{i:[['🥚','яйцето'],['🐣','пиленцето'],['🐔','кокошката']]},{i:[['🌰','семето'],['🌱','стръкчето'],['🌳','дървото']]},{i:[['🥚','яйцето'],['🐛','гъсеницата'],['🦋','пеперудата']]}];
 
+const SENT1=['Котето пие мляко от купичката.','Мама купи червена ябълка.','Слънцето грее над морето.','Кучето тича в парка.','Дядо чете книга на пейката.','Птичката пее на клона.','Зайчето яде сладък морков.','Вали дъжд и духа вятър.','Влакът спря на гарата.','Децата играят с топка.'];
+const SENT2=['През зимата децата правят голям снежен човек.','Малкото мече намери мед в старото дърво.','Вчера с татко ходихме на разходка в гората.','Червената кола спря пред жълтата къща.','Баба опече вкусен сладкиш с ябълки и канела.','Сутрин пием чай, а вечер четем приказки.','Котката се скри под масата, защото се уплаши.','Корабът плава бавно по синьото море.','В градината има три големи дървета и много цветя.','Лисицата хитро погледна към кокошките в двора.'];
 const TALK=[
 ['Какво е бъдеще?','Това, което още не се е случило: утре, другата седмица, когато порасна. Добре е, ако даде пример.'],
 ['Какво е минало?','Това, което вече се е случило: вчера, миналото лято, когато бях бебе.'],
@@ -373,12 +377,13 @@ const GEN={
   const t=c.i[i],ok=c.i[before?(i-1+n)%n:(i+1)%n];
   let opts=c.i.filter(x=>x!==t);if(opts.length<3)opts=[...opts,...take(CHAINS.filter(x=>x!==c&&!x.i.some(y=>y[0]===t[0])).flatMap(x=>x.i).filter(x=>!opts.some(o=>o[0]===x[0])&&x[0]!==t[0]),3-opts.length)];
   return{text:`Какво идва ${before?'преди':'след'} ${t[0]}?`,say:`Какво идва ${before?'преди':'след'} ${t[1]}?`,fig:`<div class="row">${before?`<span class="qbox">?</span><span class="arrow">→</span>${em(t[0])}`:`${em(t[0])}<span class="arrow">→</span><span class="qbox">?</span>`}</div>`,pic:true,ans:shuffle(opts.slice(0,3).map(x=>({html:em(x[0]),ok:x===ok})))}},
- mem(L){const n=L?6:5,seq=[];while(seq.length<n){const v=R(1,9);if(v!==seq[seq.length-1])seq.push(v)}return{mem:true,seq,text:'Запомни числата!',say:'Гледай и слушай. Запомни числата.'}},
+ memNum(L){const n=L?6:5,seq=[];while(seq.length<n){const v=R(1,9);if(v!==seq[seq.length-1])seq.push(v)}return{mem:true,kind:'num',seq,text:'Слушай и запомни числата!'}},
+ memSent(L){return{mem:true,kind:'sent',sent:pick(L?SENT2:SENT1),text:'Слушай и запомни изречението!'}},
  need(L){const[s,ok]=pick(NEED),others=take(NEED.map(x=>x[1]).filter(x=>x!==ok),3);
   return{text:`Какво ти трябва, когато ${s}?`,fig:`<div class="row">${em('🤔')}</div>`,pic:true,ans:shuffle([ok,...others].map(x=>({html:em(x),ok:x===ok})))}}
 };
-const MODES={all:['matrix','rotSeq','grow','analogy','odd','poly','countF','word','dice','balance','missing','extreme','compare','findShape','countShapes','position','clock','chain','need','mem'],
- logic:['matrix','rotSeq','grow','analogy','odd','poly'],num:['countF','word','word','dice','balance','missing','extreme','compare'],space:['findShape','countShapes','position','poly','matrix'],time:['clock','chain','need','analogy','clock'],mem:['mem']};
+const MODES={all:['matrix','rotSeq','grow','analogy','odd','poly','countF','word','dice','balance','missing','extreme','compare','findShape','countShapes','position','clock','chain','need','memNum','memSent'],
+ logic:['matrix','rotSeq','grow','analogy','odd','poly'],num:['countF','word','word','dice','balance','missing','extreme','compare'],space:['findShape','countShapes','position','poly','matrix'],time:['clock','chain','need','analogy','clock'],mem:['memNum','memSent']};
 
 let S={name:'',total:0,level:0,voice:true,best:{}};
 let G=null,locked=false,actx=null,timer=0,memT=[],rec=null;
@@ -399,7 +404,7 @@ function start(mode){const qs=[];
  G={mode,qs,i:0,res:[]};show('game');ask()}
 function dots(){$('dots').innerHTML=G.qs.map((_,i)=>`<i class="${G.res[i]===1?'ok':G.res[i]===0?'try':''}${i===G.i?' now':''}"></i>`).join('')}
 function ask(){stopMem();const q=G.qs[G.i];locked=false;q.miss=false;const p=$('qText');p.textContent=q.text;p.className='';$('ans').classList.remove('pad');
- if(q.mem){runMem(q);dots();say(q.say);return}
+ if(q.mem){runMem(q);dots();return}
  $('fig').innerHTML=q.fig;
  if(q.talk){$('fig').querySelector('.tq').textContent=q.raw[0];$('fig').querySelector('details p').textContent=q.raw[1]}
  const box=$('ans');box.style.setProperty('--n',q.ans.length);
@@ -412,42 +417,65 @@ function answer(btn){if(locked)return;const q=G.qs[G.i],a=q.ans[+btn.dataset.i];
   const praise=q.miss?'Да, точно така!':pick(['Браво!','Супер!','Точно така!','Вярно!']);
   if(q.why){const p=$('qText');p.textContent=praise+' '+q.why;p.className='why';say(praise+' '+q.why);next(3200)}else{say(praise);next(1300)}}
  else{q.miss=true;btn.classList.add('no');tone(false);say('Опитай пак')}}
-/* memory: numbers shown one by one, then said into the mic or tapped */
+/* memory: the page reads numbers or a sentence slowly, the child repeats it into the mic, the page compares */
 const WORDS={'нула':0,'едно':1,'една':1,'един':1,'две':2,'два':2,'три':3,'четири':4,'пет':5,'шест':6,'седем':7,'осем':8,'девет':9};
-function parseDigits(t){const out=[];for(const tok of t.toLowerCase().split(/[^0-9а-я]+/)){if(!tok)continue;if(/^[0-9]+$/.test(tok))for(const ch of tok)out.push(+ch);else if(tok in WORDS)out.push(WORDS[tok])}return out}
-function runMem(q){$('ans').innerHTML='';$('fig').innerHTML='<div class="memshow" id="ms"></div><p class="cap">Гледай и слушай.</p>';let i=0;
- const step=()=>{if(!$('ms'))return;if(i<q.seq.length){const v=q.seq[i++];$('ms').textContent=v;say(String(v));memT.push(setTimeout(()=>{if($('ms'))$('ms').textContent='';memT.push(setTimeout(step,300))},1100))}else memInput(q)};
- memT.push(setTimeout(step,2200))}
-function slots(q,mark){return q.seq.map((v,i)=>`<span class="${mark?(q.got[i]===v?'ok':'bad'):''}">${q.got[i]??''}</span>`).join('')}
-function memInput(q){q.got=[];const p=$('qText');p.textContent='Кои бяха числата? Кажи ги или ги натисни поред.';
- $('fig').innerHTML=`<div class="slots" id="slots">${slots(q)}</div>${SR?'<button class="mic" id="micBtn" aria-label="Кажи числата"><svg><use href="#mic-i"/></svg></button>':''}<p class="cap" id="heard">${SR?'Натисни микрофона и кажи числата.':'Натисни числата поред.'}</p>`;
- const box=$('ans');box.classList.add('pad');box.style.removeProperty('--n');
- box.innerHTML=[1,2,3,4,5,6,7,8,9].map((k,i)=>`<button class="a c${i%4}" data-k="${k}">${k}</button>`).join('')+'<button class="a c3" data-k="del" aria-label="Изтрий">⌫</button>';
- if(SR)$('micBtn').addEventListener('click',()=>listen(q));say('Кои бяха числата? Кажи ги поред.')}
-function memKey(q,k){if(locked||!q.got)return;if(k==='del')q.got.pop();else if(q.got.length<q.seq.length)q.got.push(+k);$('slots').innerHTML=slots(q);if(q.got.length===q.seq.length)memCheck(q)}
-function memCheck(q){locked=true;try{rec&&rec.abort()}catch(e){}$('slots').innerHTML=slots(q,true);const ok=q.seq.every((v,i)=>q.got[i]===v);
- if(ok){tone(true);confetti();G.res[G.i]=1;S.total++;save();renderTop();dots();const pr=pick(['Браво! Запомни всичко!','Супер памет!','Точно така!']);$('qText').textContent=pr;$('qText').className='why';say(pr);next(1800)}
- else{tone(false);G.res[G.i]=0;dots();$('heard').textContent='Числата бяха: '+q.seq.join(' ');$('qText').textContent='Почти! Виж кои бяха.';say('Почти! Числата бяха '+q.seq.join(', '));next(4200)}}
-function listen(q){if(locked||rec)return;const btn=$('micBtn');try{speechSynthesis.cancel()}catch(e){}
- try{rec=new SR();rec.lang='bg-BG';rec.interimResults=false;rec.maxAlternatives=5;rec.continuous=false}catch(e){rec=null;$('heard').textContent='Микрофонът не работи тук. Натисни числата.';return}
- btn.classList.add('on');$('heard').textContent='Слушам…';
- rec.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);let best=null;for(const t of alts){const d=parseDigits(t);if(d.length===q.seq.length){best=d;break}if(!best&&d.length)best=d}
-  $('heard').textContent='Чух: '+(alts[0]||'');if(best){q.got=best.slice(0,q.seq.length);$('slots').innerHTML=slots(q);if(q.got.length===q.seq.length)memCheck(q);else $('heard').textContent+=' Довърши с бутоните.'}};
- rec.onerror=e=>{if($('heard'))$('heard').textContent=e.error==='not-allowed'?'Няма разрешение за микрофона. Натисни числата.':'Не чух добре. Опитай пак или натисни числата.'};
- rec.onend=()=>{if(btn)btn.classList.remove('on');rec=null};
- try{rec.start()}catch(e){rec=null;btn.classList.remove('on');$('heard').textContent='Микрофонът не тръгна. Натисни числата.'}}
+const DW=['нула','едно','две','три','четири','пет','шест','седем','осем','девет'];
+function parseDigits(t){const out=[];for(const tok of t.toLowerCase().split(/[^0-9а-яѝ]+/)){if(!tok)continue;if(/^[0-9]+$/.test(tok))for(const ch of tok)out.push(+ch);else if(tok in WORDS)out.push(WORDS[tok])}return out}
+const words=t=>t.toLowerCase().replace(/ѝ/g,'и').replace(/[0-9]/g,d=>' '+DW[d]+' ').split(/[^а-я]+/).filter(Boolean);
+function lcsMatch(tw,hw){const n=tw.length,m=hw.length,D=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=tw[i]===hw[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+ const hit=Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(tw[i]===hw[j]){hit[i]=true;i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}return hit}
+function judge(q,t){if(q.kind==='num'){const d=parseDigits(t);return{ok:d.length===q.seq.length&&d.every((v,i)=>v===q.seq[i]),score:d.filter((v,i)=>v===q.seq[i]).length,d}}
+ const hit=lcsMatch(words(q.sent),words(t));return{ok:hit.every(Boolean),score:hit.filter(Boolean).length,hit}}
+function speakSeq(q0,parts,gap,rate,done){let i=0;const nx=()=>{if(!G||G.qs[G.i]!==q0||q0.phase!=='listen')return;if(i>=parts.length){done();return}const t=parts[i++];let f=false;const fin=()=>{if(f)return;f=true;memT.push(setTimeout(nx,gap))};
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='bg-BG';u.rate=rate;const v=speechSynthesis.getVoices().find(v=>(v.lang||'').toLowerCase().startsWith('bg'));if(v)u.voice=v;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
+  memT.push(setTimeout(fin,1200+t.length*130))};
+ try{speechSynthesis.cancel()}catch(e){}nx()}
+function memBtns(list){const box=$('ans');box.style.setProperty('--n',list.length);box.innerHTML=list.map(([act,label,c])=>`<button class="a c${c} txt" data-act="${act}">${label}</button>`).join('')}
+function runMem(q){q.tries=0;q.phase='listen';$('ans').innerHTML='';
+ $('fig').innerHTML=`<div class="row">${em('👂','clamp(90px,20vmin,180px)')}</div><p class="cap" id="heard">Слушай внимателно…</p>`;
+ const parts=q.kind==='num'?q.seq.map(String):[q.sent];
+ memT.push(setTimeout(()=>speakSeq(q,parts,q.kind==='num'?900:400,q.kind==='num'?.8:.8,()=>memAnswer(q)),1400))}
+function memAnswer(q){q.phase='answer';$('qText').textContent=q.kind==='num'?'Сега ти! Кажи числата поред.':'Сега ти! Повтори изречението.';$('qText').className='';
+ $('fig').innerHTML=`<div class="row">${SR?'<button class="mic" id="micBtn" aria-label="Говори"><svg><use href="#mic-i"/></svg></button>':em('🗣️','clamp(80px,16vmin,150px)')}</div><p class="cap" id="heard">${SR?'Натисни микрофона и говори.':'Кажи го на глас. Родителят ще прецени.'}</p><div id="res"></div>`;
+ if(SR){$('micBtn').addEventListener('click',()=>listen(q));memBtns([['mic','Натисни и кажи',0],['parent','Родителят ще прецени',3]])}else memParent(q)}
+function target(q){return q.kind==='num'?q.seq.join(' '):q.sent}
+function memParent(q){q.phase='parent';$('res').innerHTML=`<div class="talk"><details open><summary>За родителя: какво трябваше да каже</summary><p></p></details></div>`;$('res').querySelector('p').textContent=target(q);
+ $('heard').textContent='Повтори ли го точно?';memBtns([['good','Повтори правилно',2],['bad','Сбърка',3]])}
+function showResult(q,r,heard){const res=$('res');
+ if(q.kind==='num'){res.innerHTML=`<div class="slots">${q.seq.map((v,i)=>`<span class="${r.d[i]===v?'ok':'bad'}">${r.d[i]??'·'}</span>`).join('')}</div>`}
+ else{res.innerHTML=`<p class="story">${words(q.sent).map((w,i)=>`<span class="${r.hit[i]?'wok':'wbad'}">${w}</span>`).join(' ')}</p>`}
+ $('heard').textContent='Чух: '+heard}
+function memDone(q,ok){if(locked)return;locked=true;try{rec&&rec.abort()}catch(e){}
+ if(ok){tone(true);confetti();const star=q.tries<=1;G.res[G.i]=star?1:0;if(star){S.total++;save();renderTop()}dots();const pr=pick(['Браво! Запомни всичко!','Супер памет!','Точно така!']);$('qText').textContent=pr;$('qText').className='why';say(pr);next(2000)}
+ else{G.res[G.i]=0;dots();next(300)}}
+function memAct(q,act){if(locked)return;
+ if(act==='mic')return listen(q);if(act==='parent')return memParent(q);
+ if(act==='good')return memDone(q,true);if(act==='bad'||act==='skip')return memDone(q,false);
+ if(act==='again'){$('res').innerHTML='';$('heard').textContent='Натисни микрофона и говори.';memBtns([['mic','Натисни и кажи',0],['parent','Родителят ще прецени',3]]);return listen(q)}}
+function listen(q){if(locked||rec||q.phase!=='answer')return;const btn=$('micBtn');try{speechSynthesis.cancel()}catch(e){}
+ try{rec=new SR();rec.lang='bg-BG';rec.interimResults=false;rec.maxAlternatives=5;rec.continuous=false}catch(e){rec=null;$('heard').textContent='Микрофонът не работи тук.';memParent(q);return}
+ q.tries++;btn&&btn.classList.add('on');$('heard').textContent='Слушам…';let got=false;
+ rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript);let best=null,bt='';for(const t of alts){const r=judge(q,t);if(!best||r.ok&&!best.ok||r.score>best.score){best=r;bt=t}if(r.ok)break}
+  showResult(q,best,bt||alts[0]||'');
+  if(best.ok)memDone(q,true);
+  else{tone(false);$('qText').textContent=q.kind==='num'?'Не съвсем. Числата бяха: '+q.seq.join(' '):'Не съвсем. Виж кои думи липсват.';say(q.kind==='num'?'Не съвсем. Числата бяха '+q.seq.join(', '):'Не съвсем.');
+   memBtns([['good','Каза го правилно',2],['again','Опитай пак',1],['skip','Напред',3]])}};
+ rec.onerror=e=>{if(!$('heard'))return;$('heard').textContent=e.error==='not-allowed'?'Няма разрешение за микрофона.':e.error==='no-speech'?'Не чух нищо. Опитай пак.':'Не чух добре. Опитай пак.';if(e.error==='not-allowed')memParent(q)};
+ rec.onend=()=>{btn&&btn.classList.remove('on');rec=null};
+ try{rec.start()}catch(e){rec=null;btn&&btn.classList.remove('on');$('heard').textContent='Микрофонът не тръгна.';memParent(q)}}
 function finish(){const n=G.res.filter(x=>x===1).length;S.best[G.mode]=Math.max(S.best[G.mode]||0,n);save();
  const nm=S.name?', '+S.name:'';$('endTitle').textContent=(n>=8?'Браво':n>=5?'Много добре':'Добър опит')+nm+'!';
  $('endText').textContent=`${n} от 10 задачи ${G.mode==='talk'?'с добър отговор':'от първия път'}. Общо звезди: ${S.total}.`;
  $('endStars').innerHTML=G.res.map(r=>`<svg viewBox="0 0 100 100" class="${r===1?'':'off'}"><use href="#star"/></svg>`).join('');
  show('end');if(n>=5)confetti();say($('endTitle').textContent+' '+n+' звезди!')}
 
-$('ans').addEventListener('click',e=>{const b=e.target.closest('.a');if(!b)return;if(G.qs[G.i].mem)memKey(G.qs[G.i],b.dataset.k);else answer(b)});
+$('ans').addEventListener('click',e=>{const b=e.target.closest('.a');if(!b)return;if(G.qs[G.i].mem)memAct(G.qs[G.i],b.dataset.act);else answer(b)});
 for(const m of document.querySelectorAll('.mode'))m.addEventListener('click',()=>start(m.dataset.mode));
 $('lvl0').addEventListener('click',()=>{S.level=0;save();renderTop()});
 $('lvl1').addEventListener('click',()=>{S.level=1;save();renderTop()});
 $('voice').addEventListener('click',()=>{S.voice=!S.voice;if(!S.voice)try{speechSynthesis.cancel()}catch(e){}save();renderTop()});
-$('sayBtn').addEventListener('click',()=>{const q=G&&G.qs[G.i];if(q){const v=S.voice;S.voice=true;say(q.say||q.text);S.voice=v}});
+$('sayBtn').addEventListener('click',()=>{const q=G&&G.qs[G.i];if(q&&q.mem){if(q.phase==='answer')say($('qText').textContent);return}if(q){const v=S.voice;S.voice=true;say(q.say||q.text);S.voice=v}});
 $('homeBtn').addEventListener('click',()=>{try{speechSynthesis.cancel()}catch(e){}show('home')});
 $('again').addEventListener('click',()=>start(G.mode));
 $('toHome').addEventListener('click',()=>show('home'));
@@ -459,7 +487,7 @@ if('speechSynthesis' in window)try{speechSynthesis.getVoices();speechSynthesis.o
 window.claude?.hot?.snapshot?.(()=>S);
 const boot=d=>{load(d);renderTop();if(!S.name)askName()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-if(location.hash==='#test')window.__T={GEN,TALK,start,S,parseDigits};
+if(location.hash==='#test')window.__T={GEN,TALK,start,S,parseDigits,judge,words};
 }
 </script>
 </body>
