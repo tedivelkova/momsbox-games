@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Игри с числа</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright, friendly game for a 5-year-old on an iPad
+   IDEA a chunky toy activity board: one picture card, four coloured press buttons
+   PICTURE the task itself drawn large (apples, fish, shapes, number track) in a white card
+   COLOUR sky blue ground, white card, answer buttons tomato / sun / leaf / sea
+   TYPE Nunito 900 for numbers and titles, Nunito 700 for text
+   LAYOUT top bar, card fills the middle, answers in one row (2x2 on narrow) */
+:root{color-scheme:light dark;--bg:light-dark(#9fd8ff,#0d2442);--card:light-dark(#ffffff,#17335c);--ink:light-dark(#10223a,#f2f7ff);--soft:light-dark(#5a6b82,#a9bcd8);--line:light-dark(#d6e8f7,#284a7a);--red:#ff5a5f;--sun:#ffb400;--leaf:#21b36b;--sea:#3a7bff;--pink:#ff7eb6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:700 17px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:12px;max-width:1240px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;min-height:52px}
+.top h1{margin:0;font:900 26px/1 Nunito,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.dots{flex:1;display:flex;gap:6px;justify-content:center}
+.dots i{width:14px;height:14px;border-radius:50%;background:color-mix(in srgb,var(--card) 55%,transparent)}
+.dots i.ok{background:var(--sun)}.dots i.try{background:var(--sea)}.dots i.now{outline:3px solid var(--ink);outline-offset:1px}
+.pill{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 14px 6px 8px;font-weight:900;font-size:20px;white-space:nowrap}
+.pill svg{width:30px;height:30px}
+.icon{width:48px;height:48px;border-radius:16px;background:var(--card);display:grid;place-items:center;flex:none}
+.icon svg{width:26px;height:26px}
+.icon[aria-pressed=false]{opacity:.45}
+.screen{display:none;min-height:0}.screen.on{display:grid}
+/* game */
+#game{grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+.ask{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:22px;padding:10px 18px 10px 10px}
+.ask p{margin:0;font:900 clamp(22px,3.4vw,34px)/1.15 Nunito,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.ask .icon{background:var(--sea);color:#fff;width:56px;height:56px}
+.fig{background:var(--card);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;overflow:hidden;box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,28px)}
+.grp{display:grid;grid-template-columns:repeat(5,var(--s));gap:6px;justify-content:center}
+.grp.n1{grid-template-columns:repeat(1,var(--s))}.grp.n2{grid-template-columns:repeat(2,var(--s))}.grp.n3{grid-template-columns:repeat(3,var(--s))}.grp.n4{grid-template-columns:repeat(4,var(--s))}
+.fig{--s:clamp(40px,10.5vmin,104px)}
+.sp{width:var(--s);height:var(--s);display:block}
+.gone{position:relative}.gone .sp{opacity:.35}.gone::after{content:"";position:absolute;inset:8% 8%;background:linear-gradient(45deg,transparent 44%,var(--red) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--red) 44% 56%,transparent 56%)}
+.op{font:900 clamp(40px,8vmin,80px)/1 Nunito,sans-serif;color:var(--sea)}
+.eq{font:900 clamp(30px,5.4vmin,52px)/1 Nunito,sans-serif;letter-spacing:.02em;background:color-mix(in srgb,var(--bg) 40%,var(--card));border-radius:18px;padding:8px 22px}
+.eq b{color:var(--red)}
+.track{display:flex;gap:clamp(6px,1.4vw,14px);flex-wrap:wrap;justify-content:center}
+.track span{width:clamp(64px,12vmin,120px);aspect-ratio:1;border-radius:22px;display:grid;place-items:center;font:900 clamp(34px,7vmin,68px)/1 Nunito,sans-serif;background:color-mix(in srgb,var(--sea) 14%,var(--card));border:4px solid color-mix(in srgb,var(--sea) 45%,transparent)}
+.track span.q{background:var(--sun);color:#10223a;border-color:#e09a00}
+.pat{display:flex;flex-wrap:wrap;gap:clamp(6px,1.2vw,12px);justify-content:center;align-items:center}
+.pat .sp{--s:clamp(44px,9vmin,92px)}
+.pat .q{width:clamp(44px,9vmin,92px);aspect-ratio:1;border-radius:18px;border:5px dashed var(--soft);display:grid;place-items:center;font:900 clamp(28px,5vmin,48px)/1 Nunito,sans-serif;color:var(--soft)}
+/* answers */
+.ans{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:clamp(10px,1.6vw,18px)}
+.a{min-height:clamp(96px,17vmin,150px);border-radius:28px;color:#fff;font:900 clamp(46px,9vmin,84px)/1 Nunito,sans-serif;box-shadow:0 8px 0 var(--dk);transition:transform .08s;display:grid;place-items:center;padding:8px;position:relative}
+.a:active{transform:translateY(6px);box-shadow:0 2px 0 var(--dk)}
+.a.c0{background:var(--red);--dk:#c4363b}.a.c1{background:var(--sun);--dk:#c98a00;color:#10223a}.a.c2{background:var(--leaf);--dk:#147a48}.a.c3{background:var(--sea);--dk:#2150c4}
+.a.pic{background:var(--card);border:6px solid var(--bd);--dk:var(--bd)}
+.a.pic.c0{--bd:var(--red)}.a.pic.c1{--bd:var(--sun)}.a.pic.c2{--bd:var(--leaf)}.a.pic.c3{--bd:var(--sea)}
+.a.pic .sp{--s:clamp(54px,11vmin,104px)}
+.a.pic .grp{--s:clamp(26px,4.6vmin,46px);gap:4px}
+.a.no{opacity:.28;animation:shake .4s;pointer-events:none}
+.a.yes{outline:6px solid var(--leaf);outline-offset:4px;animation:pop .45s}
+.a.yes::after{content:"";position:absolute;top:-16px;right:-16px;width:48px;height:48px;border-radius:50%;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat;border:4px solid var(--card)}
+@keyframes shake{0%,100%{translate:0}20%{translate:-12px}40%{translate:12px}60%{translate:-8px}80%{translate:8px}}
+@keyframes pop{50%{transform:scale(1.08)}}
+/* start + end */
+#home,#end{align-content:start;gap:16px;overflow:auto;padding-bottom:8px}
+.hello{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hello h2{margin:0;font:900 clamp(34px,6vw,56px)/1.05 Nunito,sans-serif;letter-spacing:-.02em}
+.hello p{margin:4px 0 0;color:var(--ink);font-size:19px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mode{border-radius:30px;padding:18px 20px;min-height:170px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;text-align:left;color:#fff;box-shadow:0 8px 0 var(--dk);transition:transform .08s}
+.mode:active{transform:translateY(6px);box-shadow:0 2px 0 var(--dk)}
+.mode b{display:block;font:900 clamp(26px,4vw,38px)/1.05 Nunito,sans-serif;letter-spacing:-.02em}
+.mode small{display:block;font-size:16px;opacity:.95;margin-top:6px}
+.mode .art{display:flex;gap:2px;align-self:center}.mode .art .sp{--s:clamp(40px,7vw,64px)}
+.mode.c0{background:var(--red);--dk:#c4363b}.mode.c1{background:var(--sun);--dk:#c98a00;color:#10223a}.mode.c2{background:var(--leaf);--dk:#147a48}.mode.c3{background:var(--sea);--dk:#2150c4}
+.opts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:5px}
+.seg button{border-radius:999px;padding:10px 20px;min-height:48px;font-weight:900;background:none}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.big{background:var(--card);border-radius:32px;padding:clamp(20px,4vw,40px);display:grid;justify-items:center;gap:14px;text-align:center}
+.big h2{margin:0;font:900 clamp(40px,8vw,72px)/1 Nunito,sans-serif;letter-spacing:-.02em}
+.big p{margin:0;font-size:20px}
+.stars{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.stars svg{width:clamp(38px,7vw,64px);height:clamp(38px,7vw,64px)}
+.stars .off{opacity:.18;filter:grayscale(1)}
+.cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.cta button{border-radius:24px;padding:16px 30px;min-height:64px;font:900 24px/1 Nunito,sans-serif;color:#fff;background:var(--leaf);box-shadow:0 6px 0 #147a48}
+.cta button.alt{background:var(--sea);box-shadow:0 6px 0 #2150c4}
+.note{color:var(--soft);font-size:14px;margin:0}
+#who{align-content:center}
+#who input{font:900 clamp(30px,6vw,48px)/1.1 Nunito,sans-serif;text-align:center;width:min(100%,420px);padding:14px 18px;border-radius:22px;border:4px solid var(--sea);background:var(--card);color:var(--ink);user-select:text;-webkit-user-select:text}
+#who input:focus{outline:4px solid var(--sun);outline-offset:2px}
+.link{background:none;padding:6px 2px;min-height:44px;text-decoration:underline;font-weight:800;color:var(--ink)}
+.conf{position:fixed;top:-20px;width:14px;height:20px;border-radius:4px;pointer-events:none;animation:fall 1.3s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}.a.no,.a.yes{animation:none}}
+@media(max-width:720px){.ans{grid-template-columns:repeat(2,minmax(0,1fr))}.ans.two{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:20px}.dots i{width:10px;height:10px}}
+@media(max-width:600px){.modes{grid-template-columns:minmax(0,1fr)}.mode{min-height:120px}body{overflow:auto}.app{height:auto;min-height:100%}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="apple" viewBox="0 0 100 100"><path d="M50 30C38 20 14 22 14 50c0 26 18 42 30 42 3 0 4-2 6-2s3 2 6 2c12 0 30-16 30-42 0-28-24-30-36-20z" fill="#e63946"/><path d="M50 30c-12-10-36-8-36 20 0 26 18 42 30 42 3 0 4-2 6-2V30z" fill="#ff5d68"/><ellipse cx="30" cy="46" rx="6" ry="11" fill="#fff" opacity=".45"/><path d="M50 32c0-10 2-16 6-22" stroke="#6b3e1e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M56 18c8-10 22-10 26-6-6 10-18 12-26 6z" fill="#2cb35f"/></symbol>
+  <symbol id="star" viewBox="0 0 100 100"><polygon points="50,6 62,36 95,38 69,58 78,92 50,73 22,92 31,58 5,38 38,36" fill="#ffc300" stroke="#e39b00" stroke-width="5" stroke-linejoin="round"/><polygon points="50,6 62,36 95,38 69,58 50,52" fill="#ffd84d"/><circle cx="41" cy="50" r="4" fill="#5a3a00"/><circle cx="59" cy="50" r="4" fill="#5a3a00"/><path d="M43 61q7 6 14 0" stroke="#5a3a00" stroke-width="3.5" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="fish" viewBox="0 0 100 100"><path d="M70 50L96 28v44z" fill="#ff7b1c"/><ellipse cx="44" cy="50" rx="36" ry="26" fill="#ff9a3c"/><path d="M8 50c8-18 28-26 46-24 6 8 8 16 8 24z" fill="#ffb366"/><path d="M40 26q10-14 22-6l-6 10z" fill="#ff7b1c"/><circle cx="26" cy="45" r="7" fill="#fff"/><circle cx="24" cy="45" r="3.5" fill="#10223a"/><path d="M46 38q6 12 0 24" stroke="#e86a10" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="flower" viewBox="0 0 100 100"><g fill="#ff7eb6"><circle cx="50" cy="22" r="18"/><circle cx="77" cy="42" r="18"/><circle cx="67" cy="74" r="18"/><circle cx="33" cy="74" r="18"/><circle cx="23" cy="42" r="18"/></g><g fill="#ff9fcb"><circle cx="50" cy="18" r="9"/><circle cx="80" cy="38" r="8"/></g><circle cx="50" cy="50" r="15" fill="#ffc300"/><circle cx="46" cy="46" r="5" fill="#ffe27a"/></symbol>
+  <symbol id="sh-circle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="currentColor"/></symbol>
+  <symbol id="sh-square" viewBox="0 0 100 100"><rect x="12" y="12" width="76" height="76" rx="6" fill="currentColor"/></symbol>
+  <symbol id="sh-tri" viewBox="0 0 100 100"><path d="M50 10L93 86H7z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></symbol>
+  <symbol id="sh-star" viewBox="0 0 100 100"><polygon points="50,6 62,36 95,38 69,58 78,92 50,73 22,92 31,58 5,38 38,36" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></symbol>
+  <symbol id="sh-heart" viewBox="0 0 100 100"><path d="M50 90C20 68 6 52 6 33 6 19 17 9 30 9c10 0 17 6 20 14 3-8 10-14 20-14 13 0 24 10 24 24 0 19-14 35-44 57z" fill="currentColor"/></symbol>
+  <symbol id="sh-rect" viewBox="0 0 100 100"><rect x="4" y="27" width="92" height="46" rx="5" fill="currentColor"/></symbol>
+  <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="home-i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z" fill="currentColor"/></symbol>
+ </defs>
+</svg>
+<div class="app">
+ <header class="top">
+  <h1>Игри с числа</h1>
+  <div class="dots" id="dots"></div>
+  <div class="pill" title="Събрани звезди"><svg viewBox="0 0 100 100"><use href="#star"/></svg><span id="total">0</span></div>
+  <button class="icon" id="voice" aria-pressed="true" aria-label="Чети на глас"><svg><use href="#spk"/></svg></button>
+  <button class="icon" id="homeBtn" aria-label="Начало" hidden><svg><use href="#home-i"/></svg></button>
+ </header>
+
+ <section class="screen on" id="home">
+  <div class="hello">
+   <div><h2 id="hi">Здравей!</h2><p>Избери игра. Всеки тест има 10 задачи. <button class="link" id="rename">Друго дете?</button></p></div>
+   <div class="opts">
+    <div class="seg" role="group" aria-label="Ниво">
+     <button id="lvl0" aria-pressed="true">Лесно · до 5</button>
+     <button id="lvl1" aria-pressed="false">По-трудно · до 10</button>
+    </div>
+   </div>
+  </div>
+  <div class="modes">
+   <button class="mode c3" data-mode="all"><span><b>От всичко по малко</b><small>броене, смятане, форми</small></span><span class="art"><svg class="sp"><use href="#apple"/></svg><svg class="sp"><use href="#star"/></svg></span></button>
+   <button class="mode c0" data-mode="count"><span><b>Броене</b><small>колко са, кое е повече</small></span><span class="art"><svg class="sp"><use href="#apple"/></svg><svg class="sp"><use href="#apple"/></svg></span></button>
+   <button class="mode c2" data-mode="math"><span><b>Събиране и изваждане</b><small>колко стават, колко остават</small></span><span class="art"><svg class="sp"><use href="#fish"/></svg><svg class="sp"><use href="#fish"/></svg></span></button>
+   <button class="mode c1" data-mode="shapes"><span><b>Форми и редици</b><small>какво следва, кое е различно</small></span><span class="art"><svg class="sp" style="color:var(--red)"><use href="#sh-tri"/></svg><svg class="sp" style="color:var(--sea)"><use href="#sh-circle"/></svg></span></button>
+  </div>
+  <p class="note">Звезда се печели, когато отговорът е верен от първия път. При грешка бутонът изчезва и детето опитва пак. Бутонът с високоговорител чете задачата на глас.</p>
+ </section>
+
+ <section class="screen" id="who">
+  <form class="big" id="whoForm" autocomplete="off">
+   <h2>Как се казваш?</h2>
+   <p>Напиши името си и започваме да играем.</p>
+   <input id="nameIn" maxlength="20" placeholder="Име" aria-label="Име на детето" enterkeyhint="done">
+   <div class="cta"><button type="submit" id="nameOk">Готово</button></div>
+   <p class="note">Името и звездите се пазят само на това устройство.</p>
+  </form>
+ </section>
+
+ <section class="screen" id="game">
+  <div class="ask"><button class="icon" id="sayBtn" aria-label="Прочети задачата"><svg><use href="#spk"/></svg></button><p id="qText"></p></div>
+  <div class="fig" id="fig"></div>
+  <div class="ans" id="ans"></div>
+ </section>
+
+ <section class="screen" id="end">
+  <div class="big">
+   <h2 id="endTitle">Браво!</h2>
+   <p id="endText"></p>
+   <div class="stars" id="endStars"></div>
+   <div class="cta"><button id="again">Още един тест</button><button class="alt" id="toHome">Към игрите</button></div>
+  </div>
+ </section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sp=(id,style='')=>`<svg class="sp" viewBox="0 0 100 100"${style?` style="${style}"`:''}><use href="#${id}"/></svg>`;
+
+const SPR=[{id:'apple',pl:'ябълки'},{id:'star',pl:'звездички'},{id:'fish',pl:'рибки'},{id:'flower',pl:'цветенца'}];
+const SH=[{id:'sh-circle',name:'кръгът'},{id:'sh-square',name:'квадратът'},{id:'sh-tri',name:'триъгълникът'},{id:'sh-star',name:'звездата'},{id:'sh-heart',name:'сърцето'},{id:'sh-rect',name:'правоъгълникът'}];
+const COL=['#ff5a5f','#ffb400','#21b36b','#3a7bff','#a35cff','#ff7eb6'];
+
+function group(id,n,cross=0){
+ const cols=Math.min(n,5);let h=`<div class="grp n${cols}">`;
+ for(let i=0;i<n;i++)h+=i>=n-cross?`<div class="gone">${sp(id)}</div>`:sp(id);
+ return h+'</div>';
+}
+function nums(c,max,n=4){
+ const s=new Set([c]);let g=0;
+ while(s.size<n&&g++<200){const v=c+R(-3,3);if(v>=0&&v<=max)s.add(v)}
+ return shuffle([...s]).map(v=>({html:String(v),ok:v===c}));
+}
+
+const GEN={
+ count(L){const o=pick(SPR),n=R(1,L?10:6);
+  return{text:`Колко ${o.pl} виждаш?`,fig:group(o.id,n),ans:nums(n,L?10:6)}},
+ add(L){const max=L?10:5,o=pick(SPR),a=R(1,max-1),b=R(1,max-a);
+  return{text:'Колко са общо?',say:`${a} и още ${b}. Колко са общо?`,fig:`<div class="row">${group(o.id,a)}<span class="op">+</span>${group(o.id,b)}</div><div class="eq">${a} + ${b} = <b>?</b></div>`,ans:nums(a+b,max)}},
+ sub(L){const max=L?10:5,o=pick(SPR),n=R(2,max),k=R(1,n-1);
+  return{text:'Махаме зачеркнатите. Колко остават?',say:`Имаше ${n} ${o.pl}. Махаме ${k}. Колко остават?`,fig:`<div class="row">${group(o.id,n,k)}</div><div class="eq">${n} − ${k} = <b>?</b></div>`,ans:nums(n-k,max)}},
+ compare(L){const max=L?10:6,o=pick(SPR);let a=R(1,max),b;do b=R(1,max);while(b===a||(!L&&Math.abs(a-b)<1));
+  const less=L&&Math.random()<.5,good=less?Math.min(a,b):Math.max(a,b);
+  return{text:`Къде има ${less?'по-малко':'повече'} ${o.pl}?`,fig:`<div class="row">${sp(o.id)}${sp(o.id)}${sp(o.id)}</div>`,pic:true,ans:[a,b].map(v=>({html:group(o.id,v),ok:v===good}))}},
+ next(L){const max=L?20:10,after=!L||Math.random()<.6;
+  if(after){const n=R(2,max-1);return{text:`Кое число идва след ${n}?`,fig:`<div class="track"><span>${n-2>=0?n-2:''}</span><span>${n-1}</span><span>${n}</span><span class="q">?</span></div>`,ans:nums(n+1,max)}}
+  const n=R(1,max-3);return{text:`Кое число идва преди ${n+1}?`,fig:`<div class="track"><span class="q">?</span><span>${n+1}</span><span>${n+2}</span><span>${n+3}</span></div>`,ans:nums(n,max)}},
+ bigger(L){const max=L?20:10,k=L?3:2,s=new Set();while(s.size<k)s.add(R(1,max));const v=[...s],big=Math.max(...v);
+  return{text:'Кое число е по-голямо?',fig:`<div class="row">${sp('star')}${sp('apple')}${sp('fish')}</div>`,ans:shuffle(v).map(x=>({html:String(x),ok:x===big}))}},
+ pattern(L){const items=shuffle(SH.map((s,i)=>({id:s.id,c:COL[i]}))).slice(0,3);
+  const motif=L?pick([[0,1,2],[0,0,1],[0,1,1]]):[0,1];const len=L?6:5,seq=[];
+  for(let i=0;i<=len;i++)seq.push(motif[i%motif.length]);
+  const ans=seq.pop(),uniq=[...new Set(motif)];let opts=[...new Set([ans,...uniq,0,1,2])].slice(0,3);
+  const show=it=>sp(it.id,`color:${it.c}`);
+  return{text:'Какво идва след това?',fig:`<div class="pat">${seq.map(i=>show(items[i])).join('')}<span class="q">?</span></div>`,pic:true,ans:shuffle(opts).map(i=>({html:show(items[i]),ok:i===ans}))}},
+ shape(L){const set=shuffle(SH.slice()).slice(0,L?4:3),t=pick(set),cs=shuffle(COL.slice());
+  return{text:`Къде е ${t.name}?`,fig:`<div class="row">${sp(t.id,'color:var(--line)')}</div>`,pic:true,ans:set.map((s,i)=>({html:sp(s.id,`color:${cs[i]}`),ok:s===t}))}},
+ odd(L){let a,ans;
+  if(L&&Math.random()<.5){const s=pick(SH),[c1,c2]=shuffle(COL.slice());a=[0,0,0,1].map(k=>sp(s.id,`color:${k?c2:c1}`));}
+  else{const [x,y]=shuffle(SPR.slice());a=[0,0,0,1].map(k=>sp(k?y.id:x.id));}
+  return{text:'Кое не е като другите?',fig:`<div class="row">${sp('star')}</div>`,pic:true,ans:shuffle(a.map((h,i)=>({html:h,ok:i===3})))}}
+};
+const MODES={all:Object.keys(GEN),count:['count','compare','next','bigger'],math:['add','sub','add','sub','count'],shapes:['pattern','shape','odd']};
+
+let S={name:'',total:0,level:0,voice:true,best:{}};
+let G=null,locked=false,actx=null;
+
+function save(){try{localStorage.setItem('momsbox-games',JSON.stringify(S))}catch(e){}}
+function load(d){
+ let s=d&&d.total!=null?d:null;
+ if(!s)try{s=JSON.parse(localStorage.getItem('momsbox-games')||'null')}catch(e){}
+ if(s)S=Object.assign(S,s);
+}
+function tone(ok){
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const notes=ok?[523,659,784]:[220,185];
+  notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;
+   const t=actx.currentTime+i*.11;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);
+   o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.3)});
+ }catch(e){}
+}
+function say(t){
+ if(!S.voice||!('speechSynthesis' in window))return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='bg-BG';u.rate=.9;
+  const v=speechSynthesis.getVoices().find(v=>(v.lang||'').toLowerCase().startsWith('bg'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+function confetti(){
+ for(let i=0;i<16;i++){const d=document.createElement('i');d.className='conf';d.style.left=R(5,95)+'vw';d.style.background=pick(COL);
+  d.style.setProperty('--dx',R(-80,80)+'px');d.style.animationDelay=(i*25)+'ms';document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
+}
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('homeBtn').hidden=id==='home';if(id!=='game')$('dots').innerHTML=''}
+function renderTop(){
+ $('total').textContent=S.total;$('voice').setAttribute('aria-pressed',String(S.voice));
+ $('hi').textContent=S.name?`Здравей, ${S.name}!`:'Здравей!';
+ $('lvl0').setAttribute('aria-pressed',String(!S.level));$('lvl1').setAttribute('aria-pressed',String(!!S.level));
+}
+function start(mode){
+ const pool=MODES[mode],qs=[];let last='';
+ for(let i=0;i<10;i++){let k;do k=pick(pool);while(k===last&&pool.length>1);last=k;qs.push(GEN[k](S.level))}
+ G={mode,qs,i:0,res:[]};show('game');ask();
+}
+function dots(){$('dots').innerHTML=G.qs.map((_,i)=>`<i class="${G.res[i]===1?'ok':G.res[i]===0?'try':''}${i===G.i?' now':''}"></i>`).join('')}
+function ask(){
+ const q=G.qs[G.i];locked=false;q.miss=false;
+ $('qText').textContent=q.text;$('fig').innerHTML=q.fig;
+ const box=$('ans');box.style.setProperty('--n',q.ans.length);box.classList.toggle('two',q.ans.length===2);
+ box.innerHTML=q.ans.map((a,i)=>`<button class="a c${i%4}${q.pic?' pic':''}" data-i="${i}" aria-label="Отговор ${i+1}">${a.html}</button>`).join('');
+ dots();say(q.say||q.text);
+}
+function answer(btn){
+ if(locked)return;const q=G.qs[G.i],a=q.ans[+btn.dataset.i];
+ if(a.ok){
+  locked=true;btn.classList.add('yes');tone(true);confetti();
+  G.res[G.i]=q.miss?0:1;if(!q.miss){S.total++;save();renderTop()}
+  dots();say(q.miss?'Да, точно така!':pick(['Браво!','Супер!','Точно така!','Вярно!']));
+  setTimeout(()=>{G.i++;G.i<G.qs.length?ask():finish()},1300);
+ }else{q.miss=true;btn.classList.add('no');tone(false);say('Опитай пак');}
+}
+function finish(){
+ const n=G.res.filter(x=>x===1).length;
+ S.best[G.mode]=Math.max(S.best[G.mode]||0,n);save();
+ const nm=S.name?', '+S.name:'';$('endTitle').textContent=(n>=8?'Браво':n>=5?'Много добре':'Добър опит')+nm+'!';
+ $('endText').textContent=`${n} от 10 задачи от първия път. Общо звезди: ${S.total}.`;
+ $('endStars').innerHTML=G.res.map(r=>`<svg viewBox="0 0 100 100" class="${r===1?'':'off'}"><use href="#star"/></svg>`).join('');
+ show('end');if(n>=5)confetti();say($('endTitle').textContent+' '+n+' звезди!');
+}
+
+$('ans').addEventListener('click',e=>{const b=e.target.closest('.a');if(b)answer(b)});
+for(const m of document.querySelectorAll('.mode'))m.addEventListener('click',()=>start(m.dataset.mode));
+$('lvl0').addEventListener('click',()=>{S.level=0;save();renderTop()});
+$('lvl1').addEventListener('click',()=>{S.level=1;save();renderTop()});
+$('voice').addEventListener('click',()=>{S.voice=!S.voice;if(!S.voice)try{speechSynthesis.cancel()}catch(e){}save();renderTop()});
+$('sayBtn').addEventListener('click',()=>{const q=G&&G.qs[G.i];if(q){const v=S.voice;S.voice=true;say(q.say||q.text);S.voice=v}});
+$('homeBtn').addEventListener('click',()=>{try{speechSynthesis.cancel()}catch(e){}show('home')});
+$('again').addEventListener('click',()=>start(G.mode));
+$('toHome').addEventListener('click',()=>show('home'));
+function askName(){$('nameIn').value=S.name||'';show('who');setTimeout(()=>{try{$('nameIn').focus()}catch(e){}},50)}
+$('whoForm').addEventListener('submit',e=>{e.preventDefault();const v=$('nameIn').value.trim().replace(/\s+/g,' ').slice(0,20);if(!v){$('nameIn').focus();return}
+ if(v!==S.name){S.total=0;S.best={}}S.name=v;save();renderTop();show('home');say('Здравей, '+v+'!')});
+$('rename').addEventListener('click',askName);
+if('speechSynthesis' in window)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{load(d);renderTop();if(!S.name)askName()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
