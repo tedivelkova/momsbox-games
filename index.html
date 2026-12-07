@@ -7,13 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: a bright, friendly game for a 5-year-old on an iPad
-   IDEA a chunky toy activity board: one picture card, four coloured press buttons
-   PICTURE the task itself drawn large (apples, fish, shapes, number track) in a white card
-   COLOUR sky blue ground, white card, answer buttons tomato / sun / leaf / sea
+/* VOICE occasion: a bright game for a 5–6-year-old on an iPad, but with real thinking tasks
+   IDEA a chunky toy activity board: one picture card, big coloured press buttons
+   PICTURE the task itself drawn large: matrices, scenes to search, scales, clocks, grids
+   COLOUR sky blue ground, white card, buttons tomato / sun / leaf / sea; all task shapes in one blue
    TYPE Nunito 900 for numbers and titles, Nunito 700 for text
    LAYOUT top bar, card fills the middle, answers in one row (2x2 on narrow) */
-:root{color-scheme:light dark;--bg:light-dark(#9fd8ff,#0d2442);--card:light-dark(#ffffff,#17335c);--ink:light-dark(#10223a,#f2f7ff);--soft:light-dark(#5a6b82,#a9bcd8);--line:light-dark(#d6e8f7,#284a7a);--red:#ff5a5f;--sun:#ffb400;--leaf:#21b36b;--sea:#3a7bff;--pink:#ff7eb6}
+:root{color-scheme:light dark;--bg:light-dark(#9fd8ff,#0d2442);--card:light-dark(#ffffff,#17335c);--ink:light-dark(#10223a,#f2f7ff);--soft:light-dark(#5a6b82,#a9bcd8);--line:light-dark(#d6e8f7,#284a7a);--tile:light-dark(#eef6fd,#20406e);--sh:light-dark(#2f6df0,#8fb4ff);--red:#ff5a5f;--sun:#ffb400;--leaf:#21b36b;--sea:#3a7bff;--grape:#8a5cf6;--pink:#ff6fae}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -32,53 +32,67 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .icon svg{width:26px;height:26px}
 .icon[aria-pressed=false]{opacity:.45}
 .screen{display:none;min-height:0}.screen.on{display:grid}
-/* game */
 #game{grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
 .ask{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:22px;padding:10px 18px 10px 10px}
-.ask p{margin:0;font:900 clamp(22px,3.4vw,34px)/1.15 Nunito,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.ask p{margin:0;font:900 clamp(21px,3.2vw,32px)/1.15 Nunito,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.ask p.why{color:var(--leaf)}
 .ask .icon{background:var(--sea);color:#fff;width:56px;height:56px}
-.fig{background:var(--card);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;overflow:hidden;box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+.fig{background:var(--card);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;overflow:auto;box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 12%,transparent);--s:clamp(40px,10vmin,96px);--c:clamp(58px,12vmin,112px)}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,28px)}
-.grp{display:grid;grid-template-columns:repeat(5,var(--s));gap:6px;justify-content:center}
-.grp.n1{grid-template-columns:repeat(1,var(--s))}.grp.n2{grid-template-columns:repeat(2,var(--s))}.grp.n3{grid-template-columns:repeat(3,var(--s))}.grp.n4{grid-template-columns:repeat(4,var(--s))}
-.fig{--s:clamp(40px,10.5vmin,104px)}
-.sp{width:var(--s);height:var(--s);display:block}
-.gone{position:relative}.gone .sp{opacity:.35}.gone::after{content:"";position:absolute;inset:8% 8%;background:linear-gradient(45deg,transparent 44%,var(--red) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--red) 44% 56%,transparent 56%)}
-.op{font:900 clamp(40px,8vmin,80px)/1 Nunito,sans-serif;color:var(--sea)}
-.eq{font:900 clamp(30px,5.4vmin,52px)/1 Nunito,sans-serif;letter-spacing:.02em;background:color-mix(in srgb,var(--bg) 40%,var(--card));border-radius:18px;padding:8px 22px}
-.eq b{color:var(--red)}
+.sp,.shp{width:var(--s);height:var(--s);display:block;flex:none}
+.em{font-size:var(--e,clamp(40px,9vmin,84px));line-height:1.1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400}
+.arrow{font:900 clamp(30px,6vmin,56px)/1 Nunito,sans-serif;color:var(--soft)}
+.qbox{width:var(--c);height:var(--c);border-radius:18px;border:5px dashed var(--soft);display:grid;place-items:center;font:900 clamp(28px,5vmin,48px)/1 Nunito,sans-serif;color:var(--soft);flex:none}
+.mx{display:grid;grid-template-columns:repeat(3,var(--c));gap:8px}
+.mx>div,.seq>div{width:var(--c);height:var(--c);border-radius:16px;background:var(--tile);display:grid;place-items:center}
+.mx .shp,.seq .shp{--s:calc(var(--c) - 12px)}
+.mx>.qbox{background:none}
+.seq{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.scat{display:grid;grid-template-columns:repeat(var(--cols,5),var(--s));gap:clamp(4px,1.4vmin,14px)}
+.scat>span{width:var(--s);height:var(--s);display:grid;place-items:center}
+.crow{display:flex;align-items:center;justify-content:flex-start;width:100%;max-width:900px;gap:var(--g,8px);padding:4px 0}
+.crow .sp{--s:clamp(34px,7vmin,64px)}
+.pos{display:grid;grid-template-columns:repeat(3,clamp(66px,13vmin,116px));gap:8px}
+.pos>span{aspect-ratio:1;border-radius:18px;background:var(--tile);display:grid;place-items:center;--e:clamp(40px,8.5vmin,76px)}
+.eq{font:900 clamp(26px,4.6vmin,44px)/1.2 Nunito,sans-serif;background:var(--tile);border-radius:18px;padding:8px 22px;text-align:center}
 .track{display:flex;gap:clamp(6px,1.4vw,14px);flex-wrap:wrap;justify-content:center}
-.track span{width:clamp(64px,12vmin,120px);aspect-ratio:1;border-radius:22px;display:grid;place-items:center;font:900 clamp(34px,7vmin,68px)/1 Nunito,sans-serif;background:color-mix(in srgb,var(--sea) 14%,var(--card));border:4px solid color-mix(in srgb,var(--sea) 45%,transparent)}
+.track span{width:clamp(60px,11vmin,110px);aspect-ratio:1;border-radius:22px;display:grid;place-items:center;font:900 clamp(30px,6.4vmin,60px)/1 Nunito,sans-serif;background:var(--tile);border:4px solid color-mix(in srgb,var(--sea) 40%,transparent)}
 .track span.q{background:var(--sun);color:#10223a;border-color:#e09a00}
-.pat{display:flex;flex-wrap:wrap;gap:clamp(6px,1.2vw,12px);justify-content:center;align-items:center}
-.pat .sp{--s:clamp(44px,9vmin,92px)}
-.pat .q{width:clamp(44px,9vmin,92px);aspect-ratio:1;border-radius:18px;border:5px dashed var(--soft);display:grid;place-items:center;font:900 clamp(28px,5vmin,48px)/1 Nunito,sans-serif;color:var(--soft)}
-/* answers */
+.scale{display:grid;grid-template-columns:auto auto auto;align-items:end;gap:clamp(8px,2vw,24px)}
+.pan{min-width:clamp(110px,22vmin,200px);min-height:clamp(70px,13vmin,110px);border-bottom:8px solid var(--soft);border-radius:0 0 40px 40px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:flex-end;padding:6px 10px;--e:clamp(34px,7vmin,62px)}
+.scale b{font:900 clamp(36px,7vmin,64px)/1 Nunito,sans-serif;color:var(--soft);padding-bottom:16px}
+.cap{margin:0;color:var(--soft);font-size:clamp(16px,2.2vw,20px);text-align:center}
+.story{max-width:760px;text-align:center;font:800 clamp(22px,3.4vw,32px)/1.3 Nunito,sans-serif;margin:0;text-wrap:balance}
+.talk{max-width:820px;display:grid;gap:16px;justify-items:center;text-align:center}
+.talk .tq{margin:0;font:900 clamp(30px,5vw,52px)/1.12 Nunito,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.talk details{background:var(--tile);border-radius:16px;padding:10px 16px;text-align:left;max-width:640px;user-select:text;-webkit-user-select:text}
+.talk summary{cursor:pointer;font-weight:900;min-height:32px}
+.talk details p{margin:8px 0 0;font-weight:600}
 .ans{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:clamp(10px,1.6vw,18px)}
-.a{min-height:clamp(96px,17vmin,150px);border-radius:28px;color:#fff;font:900 clamp(46px,9vmin,84px)/1 Nunito,sans-serif;box-shadow:0 8px 0 var(--dk);transition:transform .08s;display:grid;place-items:center;padding:8px;position:relative}
+.a{min-height:clamp(92px,16vmin,146px);border-radius:28px;color:#fff;font:900 clamp(40px,8.4vmin,80px)/1 Nunito,sans-serif;box-shadow:0 8px 0 var(--dk);transition:transform .08s;display:grid;place-items:center;padding:8px;position:relative}
 .a:active{transform:translateY(6px);box-shadow:0 2px 0 var(--dk)}
 .a.c0{background:var(--red);--dk:#c4363b}.a.c1{background:var(--sun);--dk:#c98a00;color:#10223a}.a.c2{background:var(--leaf);--dk:#147a48}.a.c3{background:var(--sea);--dk:#2150c4}
-.a.pic{background:var(--card);border:6px solid var(--bd);--dk:var(--bd)}
+.a.pic{background:var(--card);border:6px solid var(--bd);--dk:var(--bd);color:var(--ink)}
 .a.pic.c0{--bd:var(--red)}.a.pic.c1{--bd:var(--sun)}.a.pic.c2{--bd:var(--leaf)}.a.pic.c3{--bd:var(--sea)}
-.a.pic .sp{--s:clamp(54px,11vmin,104px)}
-.a.pic .grp{--s:clamp(26px,4.6vmin,46px);gap:4px}
+.a.pic .sp,.a.pic .shp{--s:clamp(54px,11vmin,100px)}
+.a.pic .em{--e:clamp(44px,9vmin,80px)}
+.a.txt{font-size:clamp(22px,3.4vw,32px)}
 .a.no{opacity:.28;animation:shake .4s;pointer-events:none}
 .a.yes{outline:6px solid var(--leaf);outline-offset:4px;animation:pop .45s}
 .a.yes::after{content:"";position:absolute;top:-16px;right:-16px;width:48px;height:48px;border-radius:50%;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat;border:4px solid var(--card)}
 @keyframes shake{0%,100%{translate:0}20%{translate:-12px}40%{translate:12px}60%{translate:-8px}80%{translate:8px}}
-@keyframes pop{50%{transform:scale(1.08)}}
-/* start + end */
+@keyframes pop{50%{transform:scale(1.06)}}
 #home,#end{align-content:start;gap:16px;overflow:auto;padding-bottom:8px}
 .hello{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .hello h2{margin:0;font:900 clamp(34px,6vw,56px)/1.05 Nunito,sans-serif;letter-spacing:-.02em}
-.hello p{margin:4px 0 0;color:var(--ink);font-size:19px}
-.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.mode{border-radius:30px;padding:18px 20px;min-height:170px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;text-align:left;color:#fff;box-shadow:0 8px 0 var(--dk);transition:transform .08s}
+.hello p{margin:4px 0 0;font-size:19px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mode{border-radius:30px;padding:18px 20px;min-height:150px;display:grid;grid-template-rows:auto 1fr;align-content:space-between;text-align:left;color:#fff;box-shadow:0 8px 0 var(--dk);transition:transform .08s}
 .mode:active{transform:translateY(6px);box-shadow:0 2px 0 var(--dk)}
-.mode b{display:block;font:900 clamp(26px,4vw,38px)/1.05 Nunito,sans-serif;letter-spacing:-.02em}
+.mode b{display:block;font:900 clamp(24px,3.2vw,34px)/1.05 Nunito,sans-serif;letter-spacing:-.02em}
 .mode small{display:block;font-size:16px;opacity:.95;margin-top:6px}
-.mode .art{display:flex;gap:2px;align-self:center}.mode .art .sp{--s:clamp(40px,7vw,64px)}
-.mode.c0{background:var(--red);--dk:#c4363b}.mode.c1{background:var(--sun);--dk:#c98a00;color:#10223a}.mode.c2{background:var(--leaf);--dk:#147a48}.mode.c3{background:var(--sea);--dk:#2150c4}
+.mode .em{--e:clamp(30px,4.4vw,44px);align-self:end}
+.mode.c0{background:var(--red);--dk:#c4363b}.mode.c1{background:var(--sun);--dk:#c98a00;color:#10223a}.mode.c2{background:var(--leaf);--dk:#147a48}.mode.c3{background:var(--sea);--dk:#2150c4}.mode.c4{background:var(--grape);--dk:#5f37b8}.mode.c5{background:var(--pink);--dk:#c43f7c}
 .opts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .seg{display:flex;background:var(--card);border-radius:999px;padding:5px}
 .seg button{border-radius:999px;padding:10px 20px;min-height:48px;font-weight:900;background:none}
@@ -99,23 +113,19 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .conf{position:fixed;top:-20px;width:14px;height:20px;border-radius:4px;pointer-events:none;animation:fall 1.3s ease-in forwards;z-index:9}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.conf{display:none}.a.no,.a.yes{animation:none}}
-@media(max-width:720px){.ans{grid-template-columns:repeat(2,minmax(0,1fr))}.ans.two{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:20px}.dots i{width:10px;height:10px}}
-@media(max-width:600px){.modes{grid-template-columns:minmax(0,1fr)}.mode{min-height:120px}body{overflow:auto}.app{height:auto;min-height:100%}}
+@media(max-width:900px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.ans{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:20px}.dots i{width:10px;height:10px}}
+@media(max-width:600px){.modes{grid-template-columns:minmax(0,1fr)}.mode{min-height:110px}body{overflow:auto}.app{height:auto;min-height:100%}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
+  <pattern id="stripes" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)"><rect width="5" height="10" fill="#2f6df0"/></pattern>
   <symbol id="apple" viewBox="0 0 100 100"><path d="M50 30C38 20 14 22 14 50c0 26 18 42 30 42 3 0 4-2 6-2s3 2 6 2c12 0 30-16 30-42 0-28-24-30-36-20z" fill="#e63946"/><path d="M50 30c-12-10-36-8-36 20 0 26 18 42 30 42 3 0 4-2 6-2V30z" fill="#ff5d68"/><ellipse cx="30" cy="46" rx="6" ry="11" fill="#fff" opacity=".45"/><path d="M50 32c0-10 2-16 6-22" stroke="#6b3e1e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M56 18c8-10 22-10 26-6-6 10-18 12-26 6z" fill="#2cb35f"/></symbol>
   <symbol id="star" viewBox="0 0 100 100"><polygon points="50,6 62,36 95,38 69,58 78,92 50,73 22,92 31,58 5,38 38,36" fill="#ffc300" stroke="#e39b00" stroke-width="5" stroke-linejoin="round"/><polygon points="50,6 62,36 95,38 69,58 50,52" fill="#ffd84d"/><circle cx="41" cy="50" r="4" fill="#5a3a00"/><circle cx="59" cy="50" r="4" fill="#5a3a00"/><path d="M43 61q7 6 14 0" stroke="#5a3a00" stroke-width="3.5" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="fish" viewBox="0 0 100 100"><path d="M70 50L96 28v44z" fill="#ff7b1c"/><ellipse cx="44" cy="50" rx="36" ry="26" fill="#ff9a3c"/><path d="M8 50c8-18 28-26 46-24 6 8 8 16 8 24z" fill="#ffb366"/><path d="M40 26q10-14 22-6l-6 10z" fill="#ff7b1c"/><circle cx="26" cy="45" r="7" fill="#fff"/><circle cx="24" cy="45" r="3.5" fill="#10223a"/><path d="M46 38q6 12 0 24" stroke="#e86a10" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="flower" viewBox="0 0 100 100"><g fill="#ff7eb6"><circle cx="50" cy="22" r="18"/><circle cx="77" cy="42" r="18"/><circle cx="67" cy="74" r="18"/><circle cx="33" cy="74" r="18"/><circle cx="23" cy="42" r="18"/></g><g fill="#ff9fcb"><circle cx="50" cy="18" r="9"/><circle cx="80" cy="38" r="8"/></g><circle cx="50" cy="50" r="15" fill="#ffc300"/><circle cx="46" cy="46" r="5" fill="#ffe27a"/></symbol>
-  <symbol id="sh-circle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="currentColor"/></symbol>
-  <symbol id="sh-square" viewBox="0 0 100 100"><rect x="12" y="12" width="76" height="76" rx="6" fill="currentColor"/></symbol>
-  <symbol id="sh-tri" viewBox="0 0 100 100"><path d="M50 10L93 86H7z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></symbol>
-  <symbol id="sh-star" viewBox="0 0 100 100"><polygon points="50,6 62,36 95,38 69,58 78,92 50,73 22,92 31,58 5,38 38,36" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></symbol>
-  <symbol id="sh-heart" viewBox="0 0 100 100"><path d="M50 90C20 68 6 52 6 33 6 19 17 9 30 9c10 0 17 6 20 14 3-8 10-14 20-14 13 0 24 10 24 24 0 19-14 35-44 57z" fill="currentColor"/></symbol>
-  <symbol id="sh-rect" viewBox="0 0 100 100"><rect x="4" y="27" width="92" height="46" rx="5" fill="currentColor"/></symbol>
   <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="home-i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z" fill="currentColor"/></symbol>
  </defs>
@@ -134,18 +144,20 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
    <div><h2 id="hi">Здравей!</h2><p>Избери игра. Всеки тест има 10 задачи. <button class="link" id="rename">Друго дете?</button></p></div>
    <div class="opts">
     <div class="seg" role="group" aria-label="Ниво">
-     <button id="lvl0" aria-pressed="true">Лесно · до 5</button>
-     <button id="lvl1" aria-pressed="false">По-трудно · до 10</button>
+     <button id="lvl0" aria-pressed="true">Ниво 1</button>
+     <button id="lvl1" aria-pressed="false">Ниво 2</button>
     </div>
    </div>
   </div>
   <div class="modes">
-   <button class="mode c3" data-mode="all"><span><b>От всичко по малко</b><small>броене, смятане, форми</small></span><span class="art"><svg class="sp"><use href="#apple"/></svg><svg class="sp"><use href="#star"/></svg></span></button>
-   <button class="mode c0" data-mode="count"><span><b>Броене</b><small>колко са, кое е повече</small></span><span class="art"><svg class="sp"><use href="#apple"/></svg><svg class="sp"><use href="#apple"/></svg></span></button>
-   <button class="mode c2" data-mode="math"><span><b>Събиране и изваждане</b><small>колко стават, колко остават</small></span><span class="art"><svg class="sp"><use href="#fish"/></svg><svg class="sp"><use href="#fish"/></svg></span></button>
-   <button class="mode c1" data-mode="shapes"><span><b>Форми и редици</b><small>какво следва, кое е различно</small></span><span class="art"><svg class="sp" style="color:var(--red)"><use href="#sh-tri"/></svg><svg class="sp" style="color:var(--sea)"><use href="#sh-circle"/></svg></span></button>
+   <button class="mode c3" data-mode="all"><span><b>От всичко</b><small>смесен тест</small></span><span class="em">🧩</span></button>
+   <button class="mode c0" data-mode="logic"><span><b>Логика</b><small>таблици, редици, кое е различното</small></span><span class="em">🧠</span></button>
+   <button class="mode c2" data-mode="num"><span><b>Числа</b><small>задачи с думи, везни, зарове</small></span><span class="em">🎲</span></button>
+   <button class="mode c1" data-mode="space"><span><b>Форми и място</b><small>търси, брой, завърти</small></span><span class="em">📐</span></button>
+   <button class="mode c4" data-mode="time"><span><b>Време и светът</b><small>часовник, сезони, какво ни трябва</small></span><span class="em">⏰</span></button>
+   <button class="mode c5" data-mode="talk"><span><b>Отговори на глас</b><small>въпроси за разговор с родител</small></span><span class="em">💬</span></button>
   </div>
-  <p class="note">Звезда се печели, когато отговорът е верен от първия път. При грешка бутонът изчезва и детето опитва пак. Бутонът с високоговорител чете задачата на глас.</p>
+  <p class="note">Звезда се печели, когато отговорът е верен от първия път. При грешка бутонът изчезва и детето опитва пак. „Отговори на глас“ е за игра с родител: детето отговаря с думи, а родителят решава дали отговорът е добър.</p>
  </section>
 
  <section class="screen" id="who">
@@ -179,115 +191,215 @@ const $=id=>document.getElementById(id);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const sp=(id,style='')=>`<svg class="sp" viewBox="0 0 100 100"${style?` style="${style}"`:''}><use href="#${id}"/></svg>`;
+const take=(a,n)=>shuffle(a.slice()).slice(0,n);
+const sp=id=>`<svg class="sp" viewBox="0 0 100 100"><use href="#${id}"/></svg>`;
+const em=(x,e)=>`<span class="em"${e?` style="--e:${e}"`:''}>${x}</span>`;
+const nums=(c,max,n=4,min=0)=>{const s=new Set([c]);let g=0;while(s.size<n&&g++<300){const v=c+R(-3,3);if(v>=min&&v<=max)s.add(v)}return shuffle([...s]).map(v=>({html:String(v),ok:v===c}))};
+
+/* shapes: all in one colour, so colour never gives the answer away */
+const ngon=(n,r=40)=>Array.from({length:n},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return(50+r*Math.cos(a)).toFixed(1)+','+(52+r*Math.sin(a)).toFixed(1)}).join(' ');
+const SH={circle:'<circle cx="50" cy="50" r="38"/>',oval:'<ellipse cx="50" cy="50" rx="45" ry="25"/>',square:'<rect x="18" y="18" width="64" height="64"/>',rect:'<rect x="5" y="31" width="90" height="38"/>',tri:'<polygon points="50,12 90,84 10,84"/>',rhomb:'<polygon points="50,6 78,50 50,94 22,50"/>',trap:'<polygon points="30,28 70,28 94,74 6,74"/>',pent:`<polygon points="${ngon(5)}"/>`,hex:`<polygon points="${ngon(6)}"/>`,semi:'<path d="M6 70A44 44 0 0 1 94 70Z"/>',arrow:'<path d="M50 8L84 46H62V92H38V46H16Z"/>'};
+const SHN={circle:['кръгът','кръга'],oval:['овалът','овала'],square:['квадратът','квадрата'],rect:['правоъгълникът','правоъгълника'],tri:['триъгълникът','триъгълника'],rhomb:['ромбът','ромба'],trap:['трапецът','трапеца'],pent:['петоъгълникът','петоъгълника'],hex:['шестоъгълникът','шестоъгълника'],semi:['полукръгът','полукръга']};
+const FILL={solid:'fill:var(--sh)',outline:'fill:none;stroke:var(--sh);stroke-width:7;stroke-linejoin:round',striped:'fill:url(#stripes);stroke:var(--sh);stroke-width:3'};
+const g1=(t,f='solid',rot=0)=>`<g transform="rotate(${rot} 50 50)" style="${FILL[f]}" vector-effect="non-scaling-stroke">${SH[t]}</g>`;
+const shape=(t,f='solid',rot=0)=>`<svg class="shp" viewBox="0 0 100 100">${g1(t,f,rot)}</svg>`;
+const POS={1:[[50,50,.66]],2:[[27,50,.44],[73,50,.44]],3:[[50,27,.42],[27,73,.42],[73,73,.42]]};
+const cell=(t,n,f)=>`<svg class="shp" viewBox="0 0 100 100">${POS[n].map(([x,y,s])=>`<g transform="translate(${x-50*s} ${y-50*s}) scale(${s})"><g style="${FILL[f]}">${SH[t]}</g></g>`).join('')}</svg>`;
+const DOTP=[[50,50],[30,30,70,70],[25,25,50,50,75,75],[30,30,70,30,30,70,70,70],[25,25,75,25,50,50,25,75,75,75],[30,22,70,22,30,50,70,50,30,78,70,78],[25,22,50,22,75,22,35,50,65,50,25,78,75,78],[25,22,50,22,75,22,25,50,75,50,25,78,50,78,75,78],[25,22,50,22,75,22,25,50,50,50,75,50,25,78,50,78,75,78]];
+const dotsSvg=n=>{const p=n===1?[50,50]:n===2?[30,50,70,50]:DOTP[n-1];let h='';for(let i=0;i<p.length;i+=2)h+=`<circle cx="${p[i]}" cy="${p[i+1]}" r="9" style="fill:var(--sh)"/>`;return`<svg class="shp" viewBox="0 0 100 100">${h}</svg>`};
+const DIE={1:[50,50],2:[28,28,72,72],3:[26,26,50,50,74,74],4:[28,28,72,28,28,72,72,72],5:[26,26,74,26,50,50,26,74,74,74],6:[28,24,72,24,28,50,72,50,28,76,72,76]};
+const dieSvg=n=>{const p=DIE[n];let h='';for(let i=0;i<p.length;i+=2)h+=`<circle cx="${p[i]}" cy="${p[i+1]}" r="8.5" fill="#10223a"/>`;return`<svg class="shp" viewBox="0 0 100 100" style="--s:clamp(70px,14vmin,130px)"><rect x="6" y="6" width="88" height="88" rx="16" fill="#fff" stroke="#10223a" stroke-width="4"/>${h}</svg>`};
+const clockSvg=(h,m)=>{let t='';for(let i=1;i<=12;i++){const a=(i*30-90)*Math.PI/180;t+=`<text x="${(50+36*Math.cos(a)).toFixed(1)}" y="${(50+36*Math.sin(a)).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#10223a" font-family="Nunito,sans-serif">${i}</text>`}
+ const ha=((h%12)+m/60)*30,ma=m*6;
+ return`<svg class="shp" viewBox="0 0 100 100" style="--s:clamp(170px,36vmin,300px)"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#10223a" stroke-width="3"/>${t}<line x1="50" y1="50" x2="50" y2="22" stroke="#10223a" stroke-width="2.6" stroke-linecap="round" transform="rotate(${ma} 50 50)"/><line x1="50" y1="50" x2="50" y2="31" stroke="#ff5a5f" stroke-width="5" stroke-linecap="round" transform="rotate(${ha} 50 50)"/><circle cx="50" cy="50" r="3.5" fill="#10223a"/></svg>`};
+/* polyominoes (all chiral, so a mirror image is never a rotation) */
+const POLY=[[[0,0],[0,1],[0,2],[1,2]],[[1,0],[2,0],[0,1],[1,1]],[[1,0],[2,0],[0,1],[1,1],[1,2]],[[0,0],[1,0],[0,1],[1,1],[0,2]],[[1,0],[1,1],[0,2],[1,2],[0,3]],[[0,0],[0,1],[0,2],[0,3],[1,3]]];
+const norm=c=>{const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));return c.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
+const rot=c=>norm(c.map(([x,y])=>[-y,x]));const mir=c=>norm(c.map(([x,y])=>[-x,y]));
+const rotN=(c,k)=>{let r=norm(c);for(let i=0;i<k;i++)r=rot(r);return r};
+const key=c=>JSON.stringify(norm(c));
+const polySvg=c=>{const w=Math.max(...c.map(p=>p[0]))+1,h=Math.max(...c.map(p=>p[1]))+1,S=Math.max(w,h);const ox=(S-w)/2,oy=(S-h)/2;
+ return`<svg class="shp" viewBox="-0.1 -0.1 ${S+.2} ${S+.2}">${c.map(([x,y])=>`<rect x="${x+ox}" y="${y+oy}" width="1" height="1" style="fill:var(--sh);stroke:var(--card);stroke-width:.08"/>`).join('')}</svg>`};
 
 const SPR=[{id:'apple',pl:'ябълки'},{id:'star',pl:'звездички'},{id:'fish',pl:'рибки'},{id:'flower',pl:'цветенца'}];
-const SH=[{id:'sh-circle',name:'кръгът'},{id:'sh-square',name:'квадратът'},{id:'sh-tri',name:'триъгълникът'},{id:'sh-star',name:'звездата'},{id:'sh-heart',name:'сърцето'},{id:'sh-rect',name:'правоъгълникът'}];
-const COL=['#ff5a5f','#ffb400','#21b36b','#3a7bff','#a35cff','#ff7eb6'];
+const ANIM=[['🐶','кучето'],['🐱','котката'],['🐰','зайчето'],['🐻','мечето'],['🐸','жабата'],['🐷','прасето'],['🐵','маймунката'],['🦊','лисицата'],['🐮','кравата'],['🐔','кокошката'],['🐭','мишката'],['🦁','лъва'],['🐼','пандата']];
+const ODD1=[{n:'плодове',w:'Другите са плодове.',i:['🍎','🍐','🍌','🍇','🍓','🍒','🍑','🍉']},{n:'зеленчуци',w:'Другите са зеленчуци.',i:['🥕','🥦','🌽','🥒','🍆','🧅','🥔']},{n:'превозни',w:'Другите са превозни средства.',i:['🚗','🚌','🚲','🚂','✈️','⛵','🚁']},{n:'дрехи',w:'Другите са дрехи.',i:['👕','👖','🧦','🧢','👗','🧥']},{n:'животни',w:'Другите са животни.',i:['🐶','🐱','🐰','🐻','🐸','🐷','🐮','🦁']},{n:'инструменти',w:'Другите са музикални инструменти.',i:['🎸','🥁','🎺','🎻','🎹']}];
+const ODD2=[{w:'Другите летят.',i:['🐦','🦋','🐝','🦅','🦉'],o:['🐶','🐟','🐌','🐢','🐸']},{w:'Другите живеят във водата.',i:['🐟','🐙','🐳','🦀','🐬'],o:['🐶','🐰','🐻','🐮','🐔']},{w:'Другите са кръгли.',i:['⚽','🍊','🌕','🪙','🏀'],o:['📦','📕','✏️','🔑']},{w:'Другите растат.',i:['🌳','🌻','🌵','🌷','🍄'],o:['🪨','🧸','🚗','⚽']},{w:'Другите са сладки.',i:['🍰','🍫','🍭','🍩','🍯'],o:['🧅','🥒','🧂','🍋']}];
+const ANAL=[{w:'Всяко животно с това, което яде.',p:[['🐰','🥕'],['🐒','🍌'],['🐶','🦴'],['🐭','🧀'],['🐼','🎋'],['🐝','🌸']]},{w:'Всяка част на тялото с това, което носи.',p:[['🦶','👟'],['✋','🧤'],['👀','👓'],['👂','🎧']]},{w:'Всяко превозно средство с мястото, където се движи.',p:[['🚗','🛣️'],['⛵','🌊'],['✈️','☁️'],['🚂','🛤️']]},{w:'Неща, които вървят заедно.',p:[['🔒','🔑'],['🪥','🦷'],['✏️','📓'],['🍽️','🍴']]},{w:'Голямото и неговото малко.',p:[['🐔','🐣'],['🌳','🌱']]}];
+const NEED=[['вали дъжд','☂️'],['навън има сняг и е студено','🧤'],['сме на плажа и пече слънце','🕶️'],['имаме рожден ден','🎂'],['искаме да рисуваме','🖍️'],['мием зъбите си','🪥'],['ще ядем супа','🥄'],['караме колело','⛑️'],['е тъмно и нищо не се вижда','🔦'],['искаме да поливаме цветята','🚿']];
+const CHAINS=[{cyc:1,i:[['🌷','пролетта'],['☀️','лятото'],['🍂','есента'],['⛄','зимата']]},{cyc:1,i:[['🌅','сутринта'],['🌞','обеда'],['🌇','вечерта'],['🌙','нощта']]},{i:[['🥚','яйцето'],['🐣','пиленцето'],['🐔','кокошката']]},{i:[['🌰','семето'],['🌱','стръкчето'],['🌳','дървото']]},{i:[['🥚','яйцето'],['🐛','гъсеницата'],['🦋','пеперудата']]}];
 
-function group(id,n,cross=0){
- const cols=Math.min(n,5);let h=`<div class="grp n${cols}">`;
- for(let i=0;i<n;i++)h+=i>=n-cross?`<div class="gone">${sp(id)}</div>`:sp(id);
- return h+'</div>';
-}
-function nums(c,max,n=4){
- const s=new Set([c]);let g=0;
- while(s.size<n&&g++<200){const v=c+R(-3,3);if(v>=0&&v<=max)s.add(v)}
- return shuffle([...s]).map(v=>({html:String(v),ok:v===c}));
-}
+const TALK=[
+['Какво е бъдеще?','Това, което още не се е случило: утре, другата седмица, когато порасна. Добре е, ако даде пример.'],
+['Какво е минало?','Това, което вече се е случило: вчера, миналото лято, когато бях бебе.'],
+['С какво си приличат ябълката и крушата?','И двете са плодове, растат на дърво, ядат се. Търсим общата група, не само цвета.'],
+['По какво се различават птицата и самолетът?','Птицата е живо същество, има пера, снася яйца; самолетът е машина, направен е от хора, има двигател.'],
+['Какво ще направиш, ако се изгубиш в магазина?','Остава на място или отива при касиер или охрана, казва името си и името на родителя. Не тръгва с непознати.'],
+['Кое е по-тежко: килограм пух или килограм желязо?','Еднакво тежат, и двете са по един килограм. Ако каже „желязото“, обсъдете защо.'],
+['Ако днес е вторник, кой ден ще е утре? А кой беше вчера?','Утре е сряда, вчера беше понеделник.'],
+['Кажи дните на седмицата.','Понеделник, вторник, сряда, четвъртък, петък, събота, неделя.'],
+['Кажи сезоните. Кой сезон е сега?','Пролет, лято, есен, зима. Сега е зима (декември).'],
+['Какво е обратното на „висок“? А на „бърз“? А на „светло“?','Нисък, бавен, тъмно.'],
+['Довърши: птицата лети, а рибата…','Плува. Може да се пробва и с: кучето лае, а котката… (мяука).'],
+['Какво ще стане с леда, ако го оставим на слънце?','Ще се стопи и ще стане на вода.'],
+['Какво трябва на едно растение, за да расте?','Вода, светлина (слънце), почва, въздух.'],
+['Кое е излишно: стол, маса, ябълка, легло? Защо?','Ябълката, защото другите са мебели.'],
+['Разкажи стъпка по стъпка как си миеш зъбите.','Търсим последователност: четка, паста, търкане, плакнене, прибиране.'],
+['Какво правиш, преди да пресечеш улицата?','Спира, хваща ръката на възрастен, гледа наляво и надясно, пресича на пешеходна пътека и на зелено.'],
+['Кое е по-дълго: един ден или една седмица?','Седмицата, тя има седем дни.'],
+['Кой е по-възрастен: татко или дядо?','Дядо. Ако обясни, че дядо е татко на татко или на мама, е отлично.'],
+['Какво общо имат лъжицата, вилицата и ножът?','С тях се храним, прибори за хранене са.'],
+['Защо през зимата носим шапка и ръкавици?','Защото е студено и искаме да ни е топло.'],
+['Какво би станало, ако нямаше слънце?','Щеше да е тъмно и студено, растенията нямаше да растат.'],
+['Кажи три думи, които започват със звука „М“.','Например мама, мечка, море, маса. Важен е първият звук.'],
+['Какво число стои между 6 и 8?','7.'],
+['Колко крака имат две кучета?','8. Нека обясни как е сметнал(а).'],
+['Ако имаш 5 бонбона и дадеш 2 на приятел, колко ще ти останат?','3.'],
+['Какво е приятел?','Някой, с когото играем, помагаме си, споделяме. Всеки смислен отговор е добър.'],
+['Ако се скараш с приятел, какво можеш да направиш?','Да поговорим, да се извиним, да намерим решение, да помолим възрастен за помощ.'],
+['Какво работят лекарят, учителят и готвачът?','Лекарят лекува, учителят учи децата, готвачът готви храна.'],
+['Как се казва нашата държава? А столицата ѝ?','България, София.'],
+['С какво се различава денят от нощта?','Денем е светло и има слънце, нощем е тъмно, има луна и звезди, спим.'],
+['Защо колата има колела?','За да се движи и да се търкаля по пътя.'],
+['Кое е по-голямо: котка или слон? А слон или къща?','Слонът е по-голям от котката, къщата е по-голяма от слона.'],
+['Какво има повече: пръсти на ръцете или пръсти на краката?','Еднакво, по 10.'],
+['Измисли изречение с думата „дъжд“.','Цяло изречение, например: „Вчера валя силен дъжд.“'],
+['Защо казваме „благодаря“?','За да покажем, че оценяваме помощта или подаръка; така сме учтиви.']
+];
 
 const GEN={
- count(L){const o=pick(SPR),n=R(1,L?10:6);
-  return{text:`Колко ${o.pl} виждаш?`,fig:group(o.id,n),ans:nums(n,L?10:6)}},
- add(L){const max=L?10:5,o=pick(SPR),a=R(1,max-1),b=R(1,max-a);
-  return{text:'Колко са общо?',say:`${a} и още ${b}. Колко са общо?`,fig:`<div class="row">${group(o.id,a)}<span class="op">+</span>${group(o.id,b)}</div><div class="eq">${a} + ${b} = <b>?</b></div>`,ans:nums(a+b,max)}},
- sub(L){const max=L?10:5,o=pick(SPR),n=R(2,max),k=R(1,n-1);
-  return{text:'Махаме зачеркнатите. Колко остават?',say:`Имаше ${n} ${o.pl}. Махаме ${k}. Колко остават?`,fig:`<div class="row">${group(o.id,n,k)}</div><div class="eq">${n} − ${k} = <b>?</b></div>`,ans:nums(n-k,max)}},
- compare(L){const max=L?10:6,o=pick(SPR);let a=R(1,max),b;do b=R(1,max);while(b===a||(!L&&Math.abs(a-b)<1));
-  const less=L&&Math.random()<.5,good=less?Math.min(a,b):Math.max(a,b);
-  return{text:`Къде има ${less?'по-малко':'повече'} ${o.pl}?`,fig:`<div class="row">${sp(o.id)}${sp(o.id)}${sp(o.id)}</div>`,pic:true,ans:[a,b].map(v=>({html:group(o.id,v),ok:v===good}))}},
- next(L){const max=L?20:10,after=!L||Math.random()<.6;
-  if(after){const n=R(2,max-1);return{text:`Кое число идва след ${n}?`,fig:`<div class="track"><span>${n-2>=0?n-2:''}</span><span>${n-1}</span><span>${n}</span><span class="q">?</span></div>`,ans:nums(n+1,max)}}
-  const n=R(1,max-3);return{text:`Кое число идва преди ${n+1}?`,fig:`<div class="track"><span class="q">?</span><span>${n+1}</span><span>${n+2}</span><span>${n+3}</span></div>`,ans:nums(n,max)}},
- bigger(L){const max=L?20:10,k=L?3:2,s=new Set();while(s.size<k)s.add(R(1,max));const v=[...s],big=Math.max(...v);
-  return{text:'Кое число е по-голямо?',fig:`<div class="row">${sp('star')}${sp('apple')}${sp('fish')}</div>`,ans:shuffle(v).map(x=>({html:String(x),ok:x===big}))}},
- pattern(L){const items=shuffle(SH.map((s,i)=>({id:s.id,c:COL[i]}))).slice(0,3);
-  const motif=L?pick([[0,1,2],[0,0,1],[0,1,1]]):[0,1];const len=L?6:5,seq=[];
-  for(let i=0;i<=len;i++)seq.push(motif[i%motif.length]);
-  const ans=seq.pop(),uniq=[...new Set(motif)];let opts=[...new Set([ans,...uniq,0,1,2])].slice(0,3);
-  const show=it=>sp(it.id,`color:${it.c}`);
-  return{text:'Какво идва след това?',fig:`<div class="pat">${seq.map(i=>show(items[i])).join('')}<span class="q">?</span></div>`,pic:true,ans:shuffle(opts).map(i=>({html:show(items[i]),ok:i===ans}))}},
- shape(L){const set=shuffle(SH.slice()).slice(0,L?4:3),t=pick(set),cs=shuffle(COL.slice());
-  return{text:`Къде е ${t.name}?`,fig:`<div class="row">${sp(t.id,'color:var(--line)')}</div>`,pic:true,ans:set.map((s,i)=>({html:sp(s.id,`color:${cs[i]}`),ok:s===t}))}},
- odd(L){let a,ans;
-  if(L&&Math.random()<.5){const s=pick(SH),[c1,c2]=shuffle(COL.slice());a=[0,0,0,1].map(k=>sp(s.id,`color:${k?c2:c1}`));}
-  else{const [x,y]=shuffle(SPR.slice());a=[0,0,0,1].map(k=>sp(k?y.id:x.id));}
-  return{text:'Кое не е като другите?',fig:`<div class="row">${sp('star')}</div>`,pic:true,ans:shuffle(a.map((h,i)=>({html:h,ok:i===3})))}}
+ /* LOGIC */
+ matrix(L){const types=take(['circle','square','tri','pent','semi','rhomb'],3),cnt=[1,2,3],fl=['solid','outline','striped'];
+  const useFill=Math.random()<.5,B=useFill?shuffle(fl.slice()):shuffle(cnt.slice()),A=types;
+  const at=(r,c)=>{const a=L?A[(r+c)%3]:A[r],b=B[c];return useFill?{t:a,n:L?cnt[(r*2+c)%3]:1,f:b}:{t:a,n:b,f:'solid'}};
+  const html=x=>cell(x.t,x.n,x.f),ok=at(2,2),k=x=>x.t+x.n+x.f;let grid='';
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++)grid+=r===2&&c===2?'<div class="qbox">?</div>':`<div>${html(at(r,c))}</div>`;
+  const pool=[];for(const t of A)for(const n of cnt)for(const f of fl)pool.push({t,n,f});
+  const dist=a=>(a.t!==ok.t)+(a.n!==ok.n)+(a.f!==ok.f);
+  const near=shuffle(pool.filter(a=>dist(a)===1)),far=shuffle(pool.filter(a=>dist(a)>1));
+  const opts=[ok,...near.slice(0,2),far[0]];
+  return{text:'Кое квадратче липсва в таблицата?',say:'Разгледай редовете и колоните. Кое квадратче липсва?',fig:`<div class="mx">${grid}</div>`,pic:true,ans:shuffle(opts.map(o=>({html:html(o),ok:k(o)===k(ok)})))}},
+ rotSeq(L){const step=L?pick([45,-45,135]):pick([90,-90]),start=pick([0,90,180,270]),seq=[0,1,2,3].map(i=>start+i*step),ans=start+4*step;
+  const norm360=a=>((a%360)+360)%360,cand=L?[0,45,90,135,180,225,270,315]:[0,90,180,270];
+  const opts=[norm360(ans),...take(cand.filter(a=>a!==norm360(ans)),3)];
+  return{text:'Как ще е обърната стрелката после?',say:'Виж как се върти стрелката. Как ще е обърната след това?',fig:`<div class="seq">${seq.map(a=>`<div>${shape('arrow','solid',a)}</div>`).join('')}<div class="qbox">?</div></div>`,pic:true,ans:shuffle(opts.map(a=>({html:shape('arrow','solid',a),ok:a===norm360(ans)})))}},
+ grow(L){const d=L?pick([2,-2,3]):pick([1,1,2]),s=d>0?R(1,L?2:3):R(7,9),seq=[0,1,2,3].map(i=>s+i*d),ans=s+4*d;
+  if(ans<1||ans>9)return GEN.grow(L);
+  return{text:'Колко точки ще има в следващото квадратче?',say:'Виж как се променят точките. Колко ще има в следващото квадратче?',fig:`<div class="seq">${seq.map(n=>`<div>${dotsSvg(n)}</div>`).join('')}<div class="qbox">?</div></div>`,ans:nums(ans,9,4,1)}},
+ analogy(L){const rel=pick(ANAL),[p,q]=take(rel.p,2),others=ANAL.filter(r=>r!==rel).flatMap(r=>r.p.map(x=>x[1]));
+  const opts=[...new Set([q[1],p[1],...take(others,4)])].slice(0,4);
+  return{text:`${p[0]} → ${p[1]}, а ${q[0]} → ?`,say:'Първите две картинки си пасват. Кое пасва на третата по същия начин?',fig:`<div class="row">${em(p[0])}<span class="arrow">→</span>${em(p[1])}</div><div class="row">${em(q[0])}<span class="arrow">→</span><span class="qbox">?</span></div>`,pic:true,why:rel.w,ans:shuffle(opts.map(x=>({html:em(x),ok:x===q[1]})))}},
+ odd(L){let items,odd,why;
+  if(L||Math.random()<.35){const s=pick(ODD2);items=take(s.i,3);odd=pick(s.o);why=s.w}
+  else{const[a,b]=take(ODD1,2);items=take(a.i,3);odd=pick(b.i);why=a.w}
+  return{text:'Кое не е като другите?',say:'Три от картинките си приличат. Кое не е като другите?',fig:`<div class="row">${em('🤔')}</div><p class="cap">Помисли защо.</p>`,pic:true,why,ans:shuffle([...items.map(x=>({html:em(x),ok:false})),{html:em(odd),ok:true}])}},
+ poly(L){const base=pick(POLY),shown=rotN(base,R(0,3)),kOk=key(rotN(shown,R(1,3)));
+  const mirrors=[...new Map([0,1,2,3].map(k=>{const c=rotN(mir(shown),k);return[key(c),c]})).values()];
+  let d=take(mirrors,L?3:2);
+  while(d.length<(L?3:2)){const o=pick(POLY.filter(p=>p!==base));d.push(rotN(o,R(0,3)))}
+  const opts=[{c:JSON.parse(kOk),ok:true},...d.map(c=>({c,ok:false}))];
+  return{text:'Коя фигура е същата, само завъртяна?',say:'Коя от фигурите е същата като тази, само че завъртяна? Внимавай, някои са обърнати като в огледало.',fig:`<div class="row" style="--s:clamp(110px,22vmin,190px)">${polySvg(shown)}</div>`,pic:true,why:'Можеш да я завъртиш, без да я обръщаш.',ans:shuffle(opts.map(o=>({html:polySvg(o.c),ok:o.ok})))}},
+ /* NUMBERS */
+ countF(L){const cols=L?6:5,rows=3,ts=take(SPR,3),tg=ts[0],n=R(L?4:3,L?9:7),cells=Array(cols*rows).fill('');
+  const idx=shuffle([...Array(cols*rows).keys()]);let i=0;for(;i<n;i++)cells[idx[i]]=tg.id;const extra=R(4,cols*rows-n-2);for(let j=0;j<extra;j++)cells[idx[i+j]]=pick(ts.slice(1)).id;
+  return{text:`Колко ${tg.pl} има?`,say:`Внимавай, има и други неща. Колко ${tg.pl} има?`,fig:`<div class="scat" style="--cols:${cols}">${cells.map(c=>`<span>${c?sp(c):''}</span>`).join('')}</div>`,ans:nums(n,15,4,1)}},
+ word(L){const m=L?20:10,T=[
+  ()=>{const a=R(3,m-4),b=R(1,4),c=R(1,a);const r=a+b-c;return['🐦🌳',`На дървото има ${a} птички. Долетяха още ${b}, после ${c} отлетяха. Колко птички има сега?`,r]},
+  ()=>{const a=R(2,m-5),b=R(1,4);return['🍬',`Мими има ${a} бонбона. Боби има с ${b} повече. Колко бонбона има Боби?`,a+b]},
+  ()=>{const a=R(4,m),b=R(1,3);return['🍬',`Мими има ${a} бонбона. Боби има с ${b} по-малко. Колко бонбона има Боби?`,a-b]},
+  ()=>{const n=R(2,L?5:4);return['🐔',`Колко крачета имат ${n} кокошки?`,2*n]},
+  ()=>{const n=R(2,L?4:2);return['🐶',`Колко крачета имат ${n} кученца?`,4*n]},
+  ()=>{const d=R(3,m-2),a=R(1,d-1);return['🍎',`Имаме ${a} ябълки, а децата са ${d}. Всяко дете иска една ябълка. Колко ябълки още ни трябват?`,d-a]},
+  ()=>{const x=R(2,m-2);return['🔢',`Аз съм число. По-голямо съм от ${x-1} и по-малко от ${x+1}. Кое число съм?`,x]},
+  ()=>{const a=R(3,m-3),b=R(2,a);return['🧱',`Кулата е от ${a} кубчета. Махнахме ${b}, после сложихме 1. Колко кубчета има кулата?`,a-b+1]},
+  ()=>{const n=R(2,L?5:3);return['🐰',`Колко ушенца имат ${n} зайчета?`,2*n]},
+  ()=>{const a=R(1,4),b=R(1,4),c=R(1,3);return['🎈',`Ани има ${a} червени, ${b} сини и ${c} жълти балона. Колко балона има Ани?`,a+b+c]}];
+  const[ic,txt,r]=pick(T)();return{text:'Слушай задачата и помисли.',say:txt,fig:`<div class="row">${em(ic,'clamp(48px,10vmin,90px)')}</div><p class="story">${txt}</p>`,ans:nums(r,Math.max(m,r+3),4,0)}},
+ dice(L){const k=L?3:2,v=Array.from({length:k},()=>R(1,6)),s=v.reduce((a,b)=>a+b,0);
+  return{text:'Колко точки има общо?',say:'Колко точки има на заровете общо?',fig:`<div class="row">${v.map(dieSvg).join('')}</div>`,ans:nums(s,18,4,2)}},
+ balance(L){const big=pick([['🍉','динята'],['🍍','ананасът'],['🎃','тиквата']]),sm=pick([['🍎','ябълки'],['🍊','портокала'],['🍋','лимона']]),k=L?R(2,3):2,n=L?R(2,3):R(2,3),r=k*n;
+  return{text:`Колко ${sm[0]} тежат колкото ${n} ${big[0]}?`,say:`Везната е в равновесие: една голяма тежи колкото ${k} малки. Колко малки тежат колкото ${n} големи?`,fig:`<div class="scale"><div class="pan">${em(big[0])}</div><b>=</b><div class="pan">${em(sm[0]).repeat(k)}</div></div><p class="cap">Везната е в равновесие.</p><div class="row">${em(big[0]).repeat(n)}<span class="arrow">=</span><span class="qbox">?</span></div>`,why:`Една тежи колкото ${k}, значи ${n} тежат колкото ${r}.`,ans:nums(r,12,4,1)}},
+ missing(L){const step=L?pick([2,3,-2,5]):pick([1,-1,2]),len=5;let s;
+  if(step>0)s=R(step===5?0:1,(L?20:10)-step*(len-1));else s=R((-step)*(len-1)+1,L?20:10);
+  const seq=Array.from({length:len},(_,i)=>s+i*step),mi=R(1,len-1);
+  return{text:'Кое число липсва?',say:'Виж как вървят числата. Кое число липсва?',fig:`<div class="track">${seq.map((v,i)=>i===mi?'<span class="q">?</span>':`<span>${v}</span>`).join('')}</div>`,ans:nums(seq[mi],L?25:12,4,0)}},
+ extreme(L){const big=Math.random()<.6,s=new Set();const max=L?20:10;
+  if(L){const t=R(1,9);if(t!==1&&t*10+1<=99){s.add(10+t);if(t<=2)s.add(t*10+1)}}
+  while(s.size<4)s.add(R(1,max));const v=[...s].slice(0,4),t=big?Math.max(...v):Math.min(...v);
+  return{text:`Кое е най-${big?'голямото':'малкото'} число?`,fig:`<div class="row">${em('🔢','clamp(48px,10vmin,90px)')}</div>`,ans:shuffle(v.map(x=>({html:String(x),ok:x===t})))}},
+ compare(L){const[a,b]=take(SPR,2);let na=R(3,L?9:7),nb;const r=Math.random();nb=r<.33?na:Math.max(2,na+pick([-2,-1,1,2]));if(nb>10)nb=na-1;
+  const fewer=na<nb?'a':nb<na?'b':'=';const spread=fewer==='='?pick(['a','b']):fewer;
+  const row=(o,n,wide)=>`<div class="crow" style="--g:${wide?'clamp(18px,5vw,56px)':'2px'}">${sp(o.id).repeat(n)}</div>`;
+  const ok=na>nb?'a':nb>na?'b':'=';
+  return{text:L?`Кои са повече: ${a.pl} или ${b.pl}? Или са еднакво?`:`Кои са повече?`,say:`Кои са повече: ${a.pl} или ${b.pl}? Или са еднакво много?`,fig:row(a,na,spread==='a')+row(b,nb,spread==='b'),pic:true,why:'Броим ги, а не гледаме колко място заемат.',
+   ans:[{html:sp(a.id),ok:ok==='a'},{html:sp(b.id),ok:ok==='b'},{html:'<span style="font-size:clamp(40px,8vmin,76px)">=</span>',ok:ok==='='}]}},
+ /* SPACE */
+ findShape(L){const GR={circle:['oval','semi','hex'],oval:['circle','rect','semi'],square:['rect','rhomb','trap'],rect:['square','trap','oval'],tri:['trap','rhomb','pent'],rhomb:['square','trap','hex'],trap:['rect','tri','rhomb'],pent:['hex','circle','tri'],hex:['pent','circle','oval'],semi:['circle','oval','trap']};
+  const t=pick(L?Object.keys(GR):['circle','oval','square','rect','tri']),opts=[t,...GR[t]];
+  const rr=x=>L&&x!=='circle'?pick(x==='square'?[0,10,-10]:[0,20,-20,90]):0;
+  return{text:`Къде е ${SHN[t][0]}?`,fig:`<div class="row">${em('🔍','clamp(48px,10vmin,90px)')}</div><p class="cap">Всички са в един цвят. Търси по формата.</p>`,pic:true,ans:shuffle(opts.map(x=>({html:shape(x,'solid',rr(x)),ok:x===t})))}},
+ countShapes(L){const types=L?['tri','square','circle','rect','rhomb','trap']:['tri','square','circle','rect'],t=pick(types),n=R(2,L?7:5),tot=L?14:11,cols=L?5:4,rows=Math.ceil(16/cols);
+  const items=[...Array(n).fill(t),...Array.from({length:tot-n},()=>pick(types.filter(x=>x!==t)))];
+  const cells=Array(cols*rows).fill(null),idx=shuffle([...cells.keys()]);items.forEach((x,i)=>cells[idx[i]]=x);
+  const rr=x=>x==='circle'?0:x==='square'?R(-12,12):R(-40,40);
+  return{text:`Колко ${SHN[t][1]} има?`,say:`Преброй внимателно. Колко ${SHN[t][1]} има?`,fig:`<div class="scat" style="--cols:${cols};--s:clamp(48px,10vmin,92px)">${cells.map(x=>`<span>${x?shape(x,'outline',rr(x)):''}</span>`).join('')}</div>`,ans:nums(n,12,4,1)}},
+ position(L){const a=take(ANIM,9),at=(r,c)=>a[r*3+c];
+  const Q=[['вдясно от',0,1],['вляво от',0,-1],['над',-1,0],['под',1,0]];let txt,ok,conf,say;
+  if(L&&Math.random()<.4){const r=R(0,2);txt=`Кое животно е между ${at(r,0)[0]} и ${at(r,2)[0]}?`;say=`Кое животно е между ${at(r,0)[1]} и ${at(r,2)[1]}?`;ok=at(r,1);conf=[at(r,0),at(r,2),at((r+1)%3,1)]}
+  else{let q,r,c;do{q=pick(Q);r=R(0,2);c=R(0,2)}while(r+q[1]<0||r+q[1]>2||c+q[2]<0||c+q[2]>2);
+   const b=at(r,c);ok=at(r+q[1],c+q[2]);txt=`Кое животно е ${q[0]} ${b[0]}?`;say=`Кое животно е ${q[0]} ${b[1]}?`;
+   const opp=(r-q[1]>=0&&r-q[1]<=2&&c-q[2]>=0&&c-q[2]<=2)?at(r-q[1],c-q[2]):null;
+   conf=[opp,...shuffle(a.filter(x=>x!==ok&&x!==b&&x!==opp))].filter(Boolean).slice(0,3)}
+  return{text:txt,say,fig:`<div class="pos">${a.map(x=>`<span>${em(x[0])}</span>`).join('')}</div>`,pic:true,ans:shuffle([ok,...conf].map(x=>({html:em(x[0]),ok:x===ok})))}},
+ /* TIME AND WORLD */
+ clock(L){const h=R(1,12),m=L&&Math.random()<.6?30:0,f=(H,M)=>`${H}:${M?'30':'00'}`;const nx=h%12+1,pv=(h+10)%12+1;
+  const opts=[...new Set([f(h,m),m?f(nx,30):f(nx,0),f(pv,m),m?f(h,0):f(12,h===12?30:0)])];while(opts.length<4)opts.push(f(R(1,12),m));
+  const u=[...new Set(opts)].slice(0,4);
+  return{text:'Колко е часът?',say:m?'Колко е часът? Внимавай къде сочи малката стрелка.':'Колко е часът?',fig:`<div class="row">${clockSvg(h,m)}</div>`,why:m?'Малката стрелка е между две числа, значи е „и половина“ след по-малкото.':'',ans:shuffle(u.map(x=>({html:x,ok:x===f(h,m)})))}},
+ chain(L){const c=pick(CHAINS),n=c.i.length;const before=L&&Math.random()<.5;let i;
+  if(c.cyc)i=R(0,n-1);else i=before?R(1,n-1):R(0,n-2);
+  const t=c.i[i],ok=c.i[before?(i-1+n)%n:(i+1)%n];
+  let opts=c.i.filter(x=>x!==t);if(opts.length<3)opts=[...opts,...take(CHAINS.filter(x=>x!==c&&!x.i.some(y=>y[0]===t[0])).flatMap(x=>x.i).filter(x=>!opts.some(o=>o[0]===x[0])&&x[0]!==t[0]),3-opts.length)];
+  return{text:`Какво идва ${before?'преди':'след'} ${t[0]}?`,say:`Какво идва ${before?'преди':'след'} ${t[1]}?`,fig:`<div class="row">${before?`<span class="qbox">?</span><span class="arrow">→</span>${em(t[0])}`:`${em(t[0])}<span class="arrow">→</span><span class="qbox">?</span>`}</div>`,pic:true,ans:shuffle(opts.slice(0,3).map(x=>({html:em(x[0]),ok:x===ok})))}},
+ need(L){const[s,ok]=pick(NEED),others=take(NEED.map(x=>x[1]).filter(x=>x!==ok),3);
+  return{text:`Какво ти трябва, когато ${s}?`,fig:`<div class="row">${em('🤔')}</div>`,pic:true,ans:shuffle([ok,...others].map(x=>({html:em(x),ok:x===ok})))}}
 };
-const MODES={all:Object.keys(GEN),count:['count','compare','next','bigger'],math:['add','sub','add','sub','count'],shapes:['pattern','shape','odd']};
+const MODES={all:['matrix','rotSeq','grow','analogy','odd','poly','countF','word','dice','balance','missing','extreme','compare','findShape','countShapes','position','clock','chain','need'],
+ logic:['matrix','rotSeq','grow','analogy','odd','poly'],num:['countF','word','word','dice','balance','missing','extreme','compare'],space:['findShape','countShapes','position','poly','matrix'],time:['clock','chain','need','analogy','clock']};
 
 let S={name:'',total:0,level:0,voice:true,best:{}};
-let G=null,locked=false,actx=null;
-
+let G=null,locked=false,actx=null,timer=0;
 function save(){try{localStorage.setItem('momsbox-games',JSON.stringify(S))}catch(e){}}
-function load(d){
- let s=d&&d.total!=null?d:null;
- if(!s)try{s=JSON.parse(localStorage.getItem('momsbox-games')||'null')}catch(e){}
- if(s)S=Object.assign(S,s);
-}
-function tone(ok){
- try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-  const notes=ok?[523,659,784]:[220,185];
-  notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;
-   const t=actx.currentTime+i*.11;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);
-   o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.3)});
- }catch(e){}
-}
-function say(t){
- if(!S.voice||!('speechSynthesis' in window))return;
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='bg-BG';u.rate=.9;
-  const v=speechSynthesis.getVoices().find(v=>(v.lang||'').toLowerCase().startsWith('bg'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
-}
-function confetti(){
- for(let i=0;i<16;i++){const d=document.createElement('i');d.className='conf';d.style.left=R(5,95)+'vw';d.style.background=pick(COL);
-  d.style.setProperty('--dx',R(-80,80)+'px');d.style.animationDelay=(i*25)+'ms';document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
-}
-function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('homeBtn').hidden=id==='home';if(id!=='game')$('dots').innerHTML=''}
-function renderTop(){
- $('total').textContent=S.total;$('voice').setAttribute('aria-pressed',String(S.voice));
- $('hi').textContent=S.name?`Здравей, ${S.name}!`:'Здравей!';
- $('lvl0').setAttribute('aria-pressed',String(!S.level));$('lvl1').setAttribute('aria-pressed',String(!!S.level));
-}
-function start(mode){
- const pool=MODES[mode],qs=[];let last='';
- for(let i=0;i<10;i++){let k;do k=pick(pool);while(k===last&&pool.length>1);last=k;qs.push(GEN[k](S.level))}
- G={mode,qs,i:0,res:[]};show('game');ask();
-}
+function load(d){let s=d&&d.total!=null?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('momsbox-games')||'null')}catch(e){}if(s)S=Object.assign(S,s)}
+function tone(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const notes=ok?[523,659,784]:[220,185];
+ notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;const t=actx.currentTime+i*.11;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+function say(t){if(!S.voice||!('speechSynthesis' in window)||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\p{Extended_Pictographic}️?/gu,'').replace(/→/g,' '));u.lang='bg-BG';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>(v.lang||'').toLowerCase().startsWith('bg'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function confetti(){const C=['#ff5a5f','#ffb400','#21b36b','#3a7bff','#8a5cf6','#ff6fae'];for(let i=0;i<16;i++){const d=document.createElement('i');d.className='conf';d.style.left=R(5,95)+'vw';d.style.background=pick(C);d.style.setProperty('--dx',R(-80,80)+'px');d.style.animationDelay=(i*25)+'ms';document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}}
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('homeBtn').hidden=id==='home'||id==='who';if(id!=='game'){$('dots').innerHTML='';clearTimeout(timer)}}
+function renderTop(){$('total').textContent=S.total;$('voice').setAttribute('aria-pressed',String(S.voice));$('hi').textContent=S.name?`Здравей, ${S.name}!`:'Здравей!';$('lvl0').setAttribute('aria-pressed',String(!S.level));$('lvl1').setAttribute('aria-pressed',String(!!S.level))}
+function talkQ(t){return{talk:true,text:'Отговори на глас.',say:t[0],fig:`<div class="talk"><p class="tq"></p><details><summary>За родителя: какъв отговор търсим</summary><p></p></details></div>`,raw:t,ans:[{html:'Отговори добре',ok:true,c:2},{html:'Да помислим още',ok:'skip',c:3}]}}
+function start(mode){const qs=[];
+ if(mode==='talk'){take(TALK,10).forEach(t=>qs.push(talkQ(t)))}
+ else{const pool=MODES[mode];let last=[];for(let i=0;i<10;i++){let k,g=0;do k=pick(pool);while(last.includes(k)&&g++<30);last=[k,...last].slice(0,mode==='all'?4:1);qs.push(GEN[k](S.level))}}
+ G={mode,qs,i:0,res:[]};show('game');ask()}
 function dots(){$('dots').innerHTML=G.qs.map((_,i)=>`<i class="${G.res[i]===1?'ok':G.res[i]===0?'try':''}${i===G.i?' now':''}"></i>`).join('')}
-function ask(){
- const q=G.qs[G.i];locked=false;q.miss=false;
- $('qText').textContent=q.text;$('fig').innerHTML=q.fig;
- const box=$('ans');box.style.setProperty('--n',q.ans.length);box.classList.toggle('two',q.ans.length===2);
- box.innerHTML=q.ans.map((a,i)=>`<button class="a c${i%4}${q.pic?' pic':''}" data-i="${i}" aria-label="Отговор ${i+1}">${a.html}</button>`).join('');
- dots();say(q.say||q.text);
-}
-function answer(btn){
- if(locked)return;const q=G.qs[G.i],a=q.ans[+btn.dataset.i];
- if(a.ok){
-  locked=true;btn.classList.add('yes');tone(true);confetti();
-  G.res[G.i]=q.miss?0:1;if(!q.miss){S.total++;save();renderTop()}
-  dots();say(q.miss?'Да, точно така!':pick(['Браво!','Супер!','Точно така!','Вярно!']));
-  setTimeout(()=>{G.i++;G.i<G.qs.length?ask():finish()},1300);
- }else{q.miss=true;btn.classList.add('no');tone(false);say('Опитай пак');}
-}
-function finish(){
- const n=G.res.filter(x=>x===1).length;
- S.best[G.mode]=Math.max(S.best[G.mode]||0,n);save();
+function ask(){const q=G.qs[G.i];locked=false;q.miss=false;const p=$('qText');p.textContent=q.text;p.className='';$('fig').innerHTML=q.fig;
+ if(q.talk){$('fig').querySelector('.tq').textContent=q.raw[0];$('fig').querySelector('details p').textContent=q.raw[1]}
+ const box=$('ans');box.style.setProperty('--n',q.ans.length);
+ box.innerHTML=q.ans.map((a,i)=>`<button class="a c${a.c??i%4}${q.pic?' pic':''}${q.talk?' txt':''}" data-i="${i}" aria-label="Отговор ${i+1}">${a.html}</button>`).join('');
+ dots();say(q.say||q.text)}
+function next(ms){timer=setTimeout(()=>{G.i++;G.i<G.qs.length?ask():finish()},ms)}
+function answer(btn){if(locked)return;const q=G.qs[G.i],a=q.ans[+btn.dataset.i];
+ if(a.ok==='skip'){locked=true;G.res[G.i]=0;dots();next(300);return}
+ if(a.ok){locked=true;btn.classList.add('yes');tone(true);confetti();G.res[G.i]=q.miss?0:1;if(!q.miss){S.total++;save();renderTop()}dots();
+  const praise=q.miss?'Да, точно така!':pick(['Браво!','Супер!','Точно така!','Вярно!']);
+  if(q.why){const p=$('qText');p.textContent=praise+' '+q.why;p.className='why';say(praise+' '+q.why);next(3200)}else{say(praise);next(1300)}}
+ else{q.miss=true;btn.classList.add('no');tone(false);say('Опитай пак')}}
+function finish(){const n=G.res.filter(x=>x===1).length;S.best[G.mode]=Math.max(S.best[G.mode]||0,n);save();
  const nm=S.name?', '+S.name:'';$('endTitle').textContent=(n>=8?'Браво':n>=5?'Много добре':'Добър опит')+nm+'!';
- $('endText').textContent=`${n} от 10 задачи от първия път. Общо звезди: ${S.total}.`;
+ $('endText').textContent=`${n} от 10 задачи ${G.mode==='talk'?'с добър отговор':'от първия път'}. Общо звезди: ${S.total}.`;
  $('endStars').innerHTML=G.res.map(r=>`<svg viewBox="0 0 100 100" class="${r===1?'':'off'}"><use href="#star"/></svg>`).join('');
- show('end');if(n>=5)confetti();say($('endTitle').textContent+' '+n+' звезди!');
-}
+ show('end');if(n>=5)confetti();say($('endTitle').textContent+' '+n+' звезди!')}
 
 $('ans').addEventListener('click',e=>{const b=e.target.closest('.a');if(b)answer(b)});
 for(const m of document.querySelectorAll('.mode'))m.addEventListener('click',()=>start(m.dataset.mode));
@@ -303,10 +415,10 @@ $('whoForm').addEventListener('submit',e=>{e.preventDefault();const v=$('nameIn'
  if(v!==S.name){S.total=0;S.best={}}S.name=v;save();renderTop();show('home');say('Здравей, '+v+'!')});
 $('rename').addEventListener('click',askName);
 if('speechSynthesis' in window)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
-
 window.claude?.hot?.snapshot?.(()=>S);
 const boot=d=>{load(d);renderTop();if(!S.name)askName()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+if(location.hash==='#test')window.__T={GEN,TALK,start,S};
 }
 </script>
 </body>
